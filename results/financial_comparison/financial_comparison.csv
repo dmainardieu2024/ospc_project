@@ -1,0 +1,3 @@
+model,scenarios,seed,drawdown_99th_percentile_pct,mean_drawdown_worst_one_percent_pct,worst_tail_sample_count,probability_drawdown_above_20_percent_pct,months_above_20_percent,fraction_months_with_crisis_days_pct,node,slurm_job_id,numpy_version,source
+normal,64000000,20261115,6.501305346054751,7.257133647836181,640000,0.0,0,0.0,haskell,38558,2.5.4,results/financial_comparison/job-38558/measurements/normal_summary.json
+crisis,64000000,20261115,15.404545510540835,19.194617698580238,640000,0.3094765625,198065,18.2039671875,haskell,30375,2.5.4,results/one_cpu_baseline/measurements/crisis_summary.json
