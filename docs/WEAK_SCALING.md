@@ -1,0 +1,103 @@
+# Weak scaling
+
+Diego Alfaro — 27 November 2026. Job 38586 on haskell.
+
+## 1. Question
+
+Strong scaling keeps the problem fixed and adds workers; our full-size results stop improving after 16 threads. Weak scaling asks a different question: if every worker always gets the same amount of work, does the run time stay flat as workers are added? The brief requires weak scaling, and the professor's feedback of 22 November asks why threads stop improving after 16 and whether memory bandwidth is involved. Lecture 16 explains why weak scaling is not flat in practice: workers share memory and caches, costs that come once per worker grow with the number of workers, and two busy workers on one core each run at about half speed. It also asks to time the start of the pool separately.
+
+## 2. Design
+
+`calculations/weak_scaling.py` gives every worker 524,288 months (128 batches of 4,096), so the problem grows with the workers: 524,288 months for 1 worker, 16,777,216 for 32. With perfect weak scaling, every run would take as long as one worker's share.
+
+- **Methods:** threads, processes and shared memory at 1, 2, 4, 8, 16 and 32 workers, plus the sequential baseline at one worker's share: 19 configurations.
+- **Repetitions:** 5 per configuration, in a different random order in each repetition, all in one job: 95 timed runs.
+- **Model:** crisis, 50 assets, 20 days, seed 20261115; the same batches, seeds and functions as `simulate.py`, `parallel.py` and `parallel_shm.py`.
+- **Resources:** 64 logical CPUs on haskell, i.e. 32 physical cores with both hardware threads each; numerical-library threads fixed at 1. The CPU layout recorded in `metadata.json` shows that all 32 cores belong to the same processor (socket 0).
+- **Three timed phases per run:**
+  - *pool start:* create the pool (and, for shared memory, the shared blocks) and wait until all n workers are running. One warm-up task per worker waits at a barrier, so it can only finish once n workers exist;
+  - *compute:* simulate all batches on the running workers and gather the results;
+  - *shutdown:* stop the pool (for shared memory also copy the results out and unlink the blocks).
+- **Recorded for every run:** version, workers, problem size, repetition, the three phase times and their total, correctness, result digest, node, Slurm job ID, date, and the node's load before and after.
+
+## 3. Correctness
+
+Before timing anything, the job reran `check_parallel` and `check_shared`: all outputs byte-identical to the sequential baseline, and every shared-memory block removed. For each problem size the job then computed an untimed sequential reference, and every one of the 95 timed results had the same digest as the reference of its size. A local preview in a 2-CPU session (35/35 correct) is saved in `results/weak_scaling/check_outputs/` as a pipeline test, not a measurement.
+
+The sequential references also confirm that the work grows in proportion to the workers: 6.79 s for 524,288 months and 201.92 s for 16,777,216 (12.96 and 12.04 µs per month; the first includes one-time warm-up).
+
+## 4. Results
+
+Median of 5 runs. Run time = pool start + compute + shutdown. Efficiency = the same method's one-worker median divided by its n-worker median (1.00 is ideal).
+
+| Method | Workers | Months | Run time, s (min–max) | Pool start, s | Compute, s | Shutdown, s | Efficiency |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Sequential | 1 | 524,288 | 6.42 (6.33–6.44) | — | 6.42 | — | — |
+| Threads | 1 | 524,288 | 6.44 (6.41–6.48) | 0.001 | 6.44 | 0.000 | 1.00 |
+| Threads | 8 | 4,194,304 | 6.65 (6.64–6.72) | 0.006 | 6.65 | 0.001 | 0.97 |
+| Threads | 16 | 8,388,608 | 8.32 (8.28–8.35) | 0.010 | 8.31 | 0.001 | 0.77 |
+| Threads | 32 | 16,777,216 | 19.24 (19.12–19.58) | 0.020 | 19.22 | 0.002 | 0.33 |
+| Processes | 1 | 524,288 | 6.94 (6.83–7.00) | 0.100 | 6.82 | 0.016 | 1.00 |
+| Processes | 8 | 4,194,304 | 7.27 (7.17–7.43) | 0.110 | 7.14 | 0.020 | 0.95 |
+| Processes | 16 | 8,388,608 | 11.11 (9.73–13.06) | 0.121 | 10.94 | 0.041 | 0.62 |
+| Processes | 32 | 16,777,216 | 23.39 (22.89–24.08) | 0.160 | 23.18 | 0.057 | 0.30 |
+| Shared memory | 1 | 524,288 | 6.88 (6.86–6.89) | 0.099 | 6.75 | 0.020 | 1.00 |
+| Shared memory | 8 | 4,194,304 | 7.15 (7.07–7.24) | 0.113 | 6.96 | 0.042 | 0.96 |
+| Shared memory | 16 | 8,388,608 | 8.42 (8.18–8.51) | 0.123 | 7.99 | 0.192 | 0.82 |
+| Shared memory | 32 | 16,777,216 | 19.50 (19.10–19.71) | 0.157 | 18.81 | 0.524 | 0.35 |
+
+All 1, 2, 4 and 8-worker results stay at 0.95 or above; the full table, including 2 and 4 workers, is in `weak_scaling_summary.csv`. The node's one-minute load ranged from about 7 to 27 during the job, on a node with 512 logical CPUs.
+
+![Weak scaling, job 38586](../results/weak_scaling/job-38586/figures/weak_scaling.png)
+
+## 5. Interpretation
+
+**What the measurements show**
+
+- **Flat up to 8 workers, then a sharp loss.** Every method keeps at least 95% of its one-worker speed with 8 workers. At 32 workers each worker does the same work as alone, yet the run takes about three times as long.
+- **Starting the workers is not the cause.** Pool start-up is at most 0.16 s (processes, 32 workers), under 1% of the run time; shutdown is small too, except the shared-memory copy-out at 32 workers (0.52 s). The loss is in the compute phase.
+- **All three methods lose by a similar factor.** Processes do not share a Global Interpreter Lock, and threads send no results back, yet both fall to an efficiency of about one third at 32 workers. Neither the GIL nor result transfer can therefore be the main cause.
+- **The same loss appears in strong scaling.** Threads keep 0.77 and 0.33 of ideal at 16 and 32 workers here, against 0.75 and 0.33 in the full-size strong-scaling experiment (jobs 30691 and 31181): the loss depends on the number of workers, not on the problem size.
+- **Shared memory removes the extra cost of processes.** At 16 and 32 workers the shared-memory runs are faster than the process runs in every repetition (8.18–8.51 s against 9.73–13.06 s; 19.10–19.71 s against 22.89–24.08 s), and their compute time is close to that of threads (18.81 s against 19.22 s at 32 workers). With processes, the parent receives each batch's results through a pipe and copies them; with shared memory, workers write directly into the parent's arrays. This is the comparison our additional technique was meant to test (see SHARED_MEMORY.md), here with repeatable results.
+- **Process runs at 16 workers varied by 34%** (9.73–13.06 s), while all other configurations stayed within 6%. The node load at those runs was similar to the others, so the load average does not explain it.
+
+**What we think causes the loss (not yet measured)**
+
+What all methods share is the hardware. All 32 cores belong to one processor, so every worker uses the same memory controllers and shared caches; the simulation creates and fills large temporary arrays every simulated day (see PROFILING.md, Section 3), which makes it sensitive to memory bandwidth. In addition, the 64 logical CPUs are two hardware threads on each of 32 cores, and Linux may place two busy workers on the same core, where each runs at about half speed (Lecture 16). A threefold slowdown is more than core sharing alone would cause, which points to memory bandwidth as well. These are hypotheses consistent with the data; this experiment does not separate them.
+
+## 6. Limitations
+
+- Medium problem sizes: 524,288 months per worker (about 6.5 s of work), up to 16,777,216 months in total, below the 64,000,000-month workload of strong scaling.
+- One job on 27 November; other users' jobs shared the node (load about 7–27).
+- Efficiency is measured against each method's own one-worker run, which is slower than the sequential baseline for processes and shared memory (6.94 and 6.88 s against 6.42 s).
+- Worker placement on cores was left to Linux and was not recorded.
+- The compute phase includes gathering results in the parent, so it is not purely simulation.
+
+## 7. Next step
+
+Lecture 16 (slide 21) shows how to separate the two hypotheses: create the workers first and pin one per physical core. If 32 pinned workers are much faster than 32 unpinned ones, two workers sharing a core explains a large part of the loss; if not, memory bandwidth becomes the main suspect.
+
+## 8. Files and how to reproduce
+
+| File | Content |
+|---|---|
+| `calculations/weak_scaling.py` | weak-scaling experiment with three timed phases |
+| `calculations/jobs/weak_scaling.slurm` | job script (64 CPUs on haskell) |
+| `calculations/plot_weak_scaling.py` | figure from `timings.csv` |
+| `results/weak_scaling/job-38586/measurements/` | `timings.csv` (95 runs), `weak_scaling_summary.csv` |
+| `results/weak_scaling/job-38586/run_details/` | `metadata.json` (settings, CPUs, layout, source hashes), Slurm log, job status |
+| `results/weak_scaling/job-38586/figures/` | `weak_scaling.png`, `weak_scaling.pdf` |
+| `results/weak_scaling/check_outputs/local_preview.txt` | 2-CPU pipeline test |
+
+From the repository root on the cluster:
+
+~~~bash
+sbatch calculations/jobs/weak_scaling.slurm      # about 22 minutes; stop your Jupyter server (64 CPUs)
+python -m calculations.plot_weak_scaling results/weak_scaling/job-38586
+~~~
+
+The job's time limit was lowered from 1:30 to 1:00 while it waited in the queue (`scontrol update`); it ran for 21 min 42 s.
+
+## AI acknowledgement
+
+This part of the project was developed with the help of Claude (Anthropic), used as a step-by-step guide. Claude proposed the design, wrote the code for `calculations/weak_scaling.py`, `calculations/jobs/weak_scaling.slurm` and `calculations/plot_weak_scaling.py`, tested it on a small local case, explained the results, and drafted this document from them. A first version of the start-up measurement could let one worker take every warm-up task; Claude's local test caught it and the barrier was moved into the warm-up task. Diego Alfaro ran the preview and the cluster job from his own account (pc09, job 38586), verified the outputs, made all commits, and reviewed and adapted the text. All numbers were checked against the files in `results/weak_scaling/`.
