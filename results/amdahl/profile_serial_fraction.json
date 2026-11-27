@@ -1,0 +1,11 @@
+{
+  "profile": "results/profiling/job-38554/run_details/baseline.pstats",
+  "compute_seconds": 14.014018464000001,
+  "simulate_batch_seconds": 13.294395603000002,
+  "outside_batches_seconds": 0.7196228609999995,
+  "one_time_import_seconds": 0.673915307,
+  "serial_fraction_including_import": 0.05135021498998358,
+  "serial_fraction_excluding_import": 0.003261559424758546,
+  "note": "Profiler overhead and timer boundaries affect these values; NumPy's internal work is attributed to simulate_batch.",
+  "scaling_source": "results/strong_scaling/measurements/scaling_summary.csv"
+}
