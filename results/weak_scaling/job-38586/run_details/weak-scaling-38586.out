@@ -1,0 +1,118 @@
+Node: haskell, job: 38586, logical CPUs: 64
+PASS: normal, threads, 1 workers; byte-identical=True
+PASS: normal, threads, 2 workers; byte-identical=True
+PASS: normal, processes, 1 workers; byte-identical=True
+PASS: normal, processes, 2 workers; byte-identical=True
+PASS: crisis, threads, 1 workers; byte-identical=True
+PASS: crisis, threads, 2 workers; byte-identical=True
+PASS: crisis, processes, 1 workers; byte-identical=True
+PASS: crisis, processes, 2 workers; byte-identical=True
+All tested parallel outputs match the sequential baseline.
+This checks correctness, not scaling performance.
+PASS: normal, shared memory, 1 workers; byte-identical=True; 3 blocks created and removed
+PASS: normal, shared memory, 2 workers; byte-identical=True; 3 blocks created and removed
+PASS: crisis, shared memory, 1 workers; byte-identical=True; 3 blocks created and removed
+PASS: crisis, shared memory, 2 workers; byte-identical=True; 3 blocks created and removed
+All shared-memory outputs match the sequential baseline; no blocks left behind.
+reference for  1 workers: 524,288 months, 6.79 s
+reference for  2 workers: 1,048,576 months, 12.99 s
+reference for  4 workers: 2,097,152 months, 25.56 s
+reference for  8 workers: 4,194,304 months, 50.27 s
+reference for 16 workers: 8,388,608 months, 101.17 s
+reference for 32 workers: 16,777,216 months, 201.92 s
+repeat 1: threads     1 workers,     524,288 months: start   0.00s, compute    6.48s, shutdown  0.00s, correct=True
+repeat 1: processes   1 workers,     524,288 months: start   0.13s, compute    6.86s, shutdown  0.02s, correct=True
+repeat 1: processes  16 workers,   8,388,608 months: start   0.12s, compute   11.85s, shutdown  0.04s, correct=True
+repeat 1: threads     2 workers,   1,048,576 months: start   0.00s, compute    6.46s, shutdown  0.00s, correct=True
+repeat 1: shared      8 workers,   4,194,304 months: start   0.11s, compute    6.90s, shutdown  0.20s, correct=True
+repeat 1: threads     8 workers,   4,194,304 months: start   0.01s, compute    6.72s, shutdown  0.00s, correct=True
+repeat 1: shared     16 workers,   8,388,608 months: start   0.12s, compute    7.96s, shutdown  0.43s, correct=True
+repeat 1: shared      1 workers,     524,288 months: start   0.10s, compute    6.75s, shutdown  0.03s, correct=True
+repeat 1: threads     4 workers,   2,097,152 months: start   0.00s, compute    6.52s, shutdown  0.00s, correct=True
+repeat 1: shared      2 workers,   1,048,576 months: start   0.11s, compute    6.68s, shutdown  0.02s, correct=True
+repeat 1: sequential  1 workers,     524,288 months: start   0.00s, compute    6.44s, shutdown  0.00s, correct=True
+repeat 1: processes   4 workers,   2,097,152 months: start   0.10s, compute    6.84s, shutdown  0.02s, correct=True
+repeat 1: threads    16 workers,   8,388,608 months: start   0.01s, compute    8.33s, shutdown  0.00s, correct=True
+repeat 1: shared      4 workers,   2,097,152 months: start   0.11s, compute    6.80s, shutdown  0.06s, correct=True
+repeat 1: processes   2 workers,   1,048,576 months: start   0.10s, compute    6.78s, shutdown  0.02s, correct=True
+repeat 1: processes   8 workers,   4,194,304 months: start   0.11s, compute    7.04s, shutdown  0.02s, correct=True
+repeat 1: processes  32 workers,  16,777,216 months: start   0.16s, compute   22.68s, shutdown  0.05s, correct=True
+repeat 1: shared     32 workers,  16,777,216 months: start   0.15s, compute   18.81s, shutdown  0.74s, correct=True
+repeat 1: threads    32 workers,  16,777,216 months: start   0.02s, compute   19.11s, shutdown  0.00s, correct=True
+repeat 2: processes  16 workers,   8,388,608 months: start   0.12s, compute   12.90s, shutdown  0.05s, correct=True
+repeat 2: processes   4 workers,   2,097,152 months: start   0.10s, compute    6.82s, shutdown  0.02s, correct=True
+repeat 2: threads     1 workers,     524,288 months: start   0.00s, compute    6.44s, shutdown  0.00s, correct=True
+repeat 2: processes  32 workers,  16,777,216 months: start   0.16s, compute   23.40s, shutdown  0.06s, correct=True
+repeat 2: shared      4 workers,   2,097,152 months: start   0.10s, compute    6.75s, shutdown  0.08s, correct=True
+repeat 2: threads     2 workers,   1,048,576 months: start   0.00s, compute    6.45s, shutdown  0.00s, correct=True
+repeat 2: processes   8 workers,   4,194,304 months: start   0.11s, compute    7.29s, shutdown  0.02s, correct=True
+repeat 2: processes   2 workers,   1,048,576 months: start   0.10s, compute    6.76s, shutdown  0.02s, correct=True
+repeat 2: shared     16 workers,   8,388,608 months: start   0.12s, compute    7.88s, shutdown  0.42s, correct=True
+repeat 2: shared      8 workers,   4,194,304 months: start   0.12s, compute    6.96s, shutdown  0.16s, correct=True
+repeat 2: shared      1 workers,     524,288 months: start   0.10s, compute    6.77s, shutdown  0.02s, correct=True
+repeat 2: shared      2 workers,   1,048,576 months: start   0.10s, compute    6.75s, shutdown  0.02s, correct=True
+repeat 2: shared     32 workers,  16,777,216 months: start   0.16s, compute   18.77s, shutdown  0.70s, correct=True
+repeat 2: threads    16 workers,   8,388,608 months: start   0.01s, compute    8.34s, shutdown  0.00s, correct=True
+repeat 2: threads     4 workers,   2,097,152 months: start   0.00s, compute    6.45s, shutdown  0.00s, correct=True
+repeat 2: threads    32 workers,  16,777,216 months: start   0.02s, compute   19.39s, shutdown  0.00s, correct=True
+repeat 2: processes   1 workers,     524,288 months: start   0.11s, compute    6.82s, shutdown  0.02s, correct=True
+repeat 2: sequential  1 workers,     524,288 months: start   0.00s, compute    6.37s, shutdown  0.00s, correct=True
+repeat 2: threads     8 workers,   4,194,304 months: start   0.01s, compute    6.63s, shutdown  0.00s, correct=True
+repeat 3: shared      2 workers,   1,048,576 months: start   0.10s, compute    6.78s, shutdown  0.02s, correct=True
+repeat 3: threads     8 workers,   4,194,304 months: start   0.01s, compute    6.66s, shutdown  0.00s, correct=True
+repeat 3: processes   4 workers,   2,097,152 months: start   0.11s, compute    6.87s, shutdown  0.02s, correct=True
+repeat 3: processes   2 workers,   1,048,576 months: start   0.10s, compute    6.73s, shutdown  0.02s, correct=True
+repeat 3: shared      1 workers,     524,288 months: start   0.10s, compute    6.77s, shutdown  0.02s, correct=True
+repeat 3: shared     16 workers,   8,388,608 months: start   0.12s, compute    8.13s, shutdown  0.19s, correct=True
+repeat 3: shared      4 workers,   2,097,152 months: start   0.16s, compute    6.74s, shutdown  0.03s, correct=True
+repeat 3: shared      8 workers,   4,194,304 months: start   0.11s, compute    7.00s, shutdown  0.04s, correct=True
+repeat 3: processes  16 workers,   8,388,608 months: start   0.12s, compute    9.96s, shutdown  0.03s, correct=True
+repeat 3: processes   1 workers,     524,288 months: start   0.10s, compute    6.82s, shutdown  0.02s, correct=True
+repeat 3: threads    16 workers,   8,388,608 months: start   0.01s, compute    8.27s, shutdown  0.00s, correct=True
+repeat 3: shared     32 workers,  16,777,216 months: start   0.16s, compute   18.82s, shutdown  0.52s, correct=True
+repeat 3: threads     4 workers,   2,097,152 months: start   0.00s, compute    6.46s, shutdown  0.00s, correct=True
+repeat 3: sequential  1 workers,     524,288 months: start   0.00s, compute    6.42s, shutdown  0.00s, correct=True
+repeat 3: processes  32 workers,  16,777,216 months: start   0.16s, compute   23.87s, shutdown  0.05s, correct=True
+repeat 3: threads     1 workers,     524,288 months: start   0.00s, compute    6.44s, shutdown  0.00s, correct=True
+repeat 3: threads     2 workers,   1,048,576 months: start   0.00s, compute    6.43s, shutdown  0.00s, correct=True
+repeat 3: processes   8 workers,   4,194,304 months: start   0.11s, compute    7.14s, shutdown  0.03s, correct=True
+repeat 3: threads    32 workers,  16,777,216 months: start   0.02s, compute   19.22s, shutdown  0.00s, correct=True
+repeat 4: threads     4 workers,   2,097,152 months: start   0.00s, compute    6.48s, shutdown  0.00s, correct=True
+repeat 4: processes   2 workers,   1,048,576 months: start   0.11s, compute    6.75s, shutdown  0.02s, correct=True
+repeat 4: processes  32 workers,  16,777,216 months: start   0.15s, compute   22.99s, shutdown  0.06s, correct=True
+repeat 4: threads     2 workers,   1,048,576 months: start   0.00s, compute    6.54s, shutdown  0.00s, correct=True
+repeat 4: threads     1 workers,     524,288 months: start   0.00s, compute    6.44s, shutdown  0.00s, correct=True
+repeat 4: shared     16 workers,   8,388,608 months: start   0.12s, compute    7.99s, shutdown  0.07s, correct=True
+repeat 4: processes   8 workers,   4,194,304 months: start   0.11s, compute    7.14s, shutdown  0.02s, correct=True
+repeat 4: shared      1 workers,     524,288 months: start   0.10s, compute    6.75s, shutdown  0.02s, correct=True
+repeat 4: shared      2 workers,   1,048,576 months: start   0.11s, compute    6.77s, shutdown  0.02s, correct=True
+repeat 4: shared     32 workers,  16,777,216 months: start   0.17s, compute   18.82s, shutdown  0.37s, correct=True
+repeat 4: threads    16 workers,   8,388,608 months: start   0.01s, compute    8.27s, shutdown  0.00s, correct=True
+repeat 4: processes   1 workers,     524,288 months: start   0.10s, compute    6.82s, shutdown  0.02s, correct=True
+repeat 4: processes  16 workers,   8,388,608 months: start   0.13s, compute   10.94s, shutdown  0.04s, correct=True
+repeat 4: processes   4 workers,   2,097,152 months: start   0.10s, compute    6.83s, shutdown  0.02s, correct=True
+repeat 4: threads     8 workers,   4,194,304 months: start   0.01s, compute    6.64s, shutdown  0.00s, correct=True
+repeat 4: sequential  1 workers,     524,288 months: start   0.00s, compute    6.43s, shutdown  0.00s, correct=True
+repeat 4: threads    32 workers,  16,777,216 months: start   0.02s, compute   19.56s, shutdown  0.00s, correct=True
+repeat 4: shared      8 workers,   4,194,304 months: start   0.11s, compute    6.91s, shutdown  0.04s, correct=True
+repeat 4: shared      4 workers,   2,097,152 months: start   0.10s, compute    6.77s, shutdown  0.03s, correct=True
+repeat 5: sequential  1 workers,     524,288 months: start   0.00s, compute    6.33s, shutdown  0.00s, correct=True
+repeat 5: threads     8 workers,   4,194,304 months: start   0.01s, compute    6.65s, shutdown  0.00s, correct=True
+repeat 5: shared      1 workers,     524,288 months: start   0.10s, compute    6.74s, shutdown  0.02s, correct=True
+repeat 5: threads    16 workers,   8,388,608 months: start   0.01s, compute    8.31s, shutdown  0.00s, correct=True
+repeat 5: processes   1 workers,     524,288 months: start   0.10s, compute    6.72s, shutdown  0.02s, correct=True
+repeat 5: shared      4 workers,   2,097,152 months: start   0.15s, compute    6.74s, shutdown  0.03s, correct=True
+repeat 5: processes   2 workers,   1,048,576 months: start   0.10s, compute    7.01s, shutdown  0.02s, correct=True
+repeat 5: shared     16 workers,   8,388,608 months: start   0.12s, compute    8.09s, shutdown  0.07s, correct=True
+repeat 5: processes   8 workers,   4,194,304 months: start   0.11s, compute    7.10s, shutdown  0.02s, correct=True
+repeat 5: threads     1 workers,     524,288 months: start   0.00s, compute    6.41s, shutdown  0.00s, correct=True
+repeat 5: threads    32 workers,  16,777,216 months: start   0.02s, compute   19.10s, shutdown  0.00s, correct=True
+repeat 5: threads     2 workers,   1,048,576 months: start   0.00s, compute    6.38s, shutdown  0.00s, correct=True
+repeat 5: shared     32 workers,  16,777,216 months: start   0.16s, compute   18.81s, shutdown  0.13s, correct=True
+repeat 5: threads     4 workers,   2,097,152 months: start   0.00s, compute    6.49s, shutdown  0.00s, correct=True
+repeat 5: processes  16 workers,   8,388,608 months: start   0.12s, compute    9.57s, shutdown  0.04s, correct=True
+repeat 5: processes   4 workers,   2,097,152 months: start   0.11s, compute    6.81s, shutdown  0.02s, correct=True
+repeat 5: processes  32 workers,  16,777,216 months: start   0.16s, compute   23.18s, shutdown  0.06s, correct=True
+repeat 5: shared      8 workers,   4,194,304 months: start   0.11s, compute    6.97s, shutdown  0.04s, correct=True
+repeat 5: shared      2 workers,   1,048,576 months: start   0.10s, compute    6.68s, shutdown  0.02s, correct=True
+Saved timings.csv, weak_scaling_summary.csv and metadata.json in results/weak_scaling/job-38586
