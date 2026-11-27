@@ -1,0 +1,70 @@
+Fri Nov 27 09:22:33 2026    results/profiling/job-38554/baseline.pstats
+
+         176280 function calls (173844 primitive calls) in 15.434 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1245 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    130/1    0.001    0.000   15.434   15.434 {built-in method builtins.exec}
+        1    0.000    0.000   15.434   15.434 <string>:1(<module>)
+        1    0.000    0.000   15.434   15.434 <frozen runpy>:201(run_module)
+        1    0.000    0.000   15.428   15.428 <frozen runpy>:65(_run_code)
+        1    0.000    0.000   15.428   15.428 simulate.py:1(<module>)
+        1    0.040    0.040   14.137   14.137 simulate.py:104(run)
+        1    0.004    0.004   14.014   14.014 simulate.py:86(compute)
+      257    0.042    0.000   14.010    0.055 simulate.py:75(generate)
+      256   12.665    0.049   13.294    0.052 simulate.py:38(simulate_batch)
+   163/12    0.001    0.000    1.977    0.165 <frozen importlib._bootstrap>:1349(_find_and_load)
+   163/12    0.000    0.000    1.977    0.165 <frozen importlib._bootstrap>:1304(_find_and_load_unlocked)
+   153/12    0.000    0.000    1.973    0.164 <frozen importlib._bootstrap>:911(_load_unlocked)
+   121/12    0.000    0.000    1.973    0.164 <frozen importlib._bootstrap_external>:993(exec_module)
+   394/25    0.000    0.000    1.964    0.079 <frozen importlib._bootstrap>:480(_call_with_frames_removed)
+      153    0.000    0.000    1.781    0.012 <frozen importlib._bootstrap>:806(module_from_spec)
+       31    0.000    0.000    1.779    0.057 <frozen importlib._bootstrap_external>:1291(create_module)
+       31    1.779    0.057    1.779    0.057 {built-in method _imp.create_dynamic}
+       13    0.000    0.000    1.566    0.120 __init__.py:1(<module>)
+   398/12    0.000    0.000    1.189    0.099 {built-in method builtins.__import__}
+   155/25    0.000    0.000    1.124    0.045 <frozen importlib._bootstrap>:1390(_handle_fromlist)
+        2    0.000    0.000    0.684    0.342 __init__.py:700(__getattr__)
+    31/21    0.000    0.000    0.527    0.025 <frozen importlib._bootstrap_external>:1299(exec_module)
+    31/21    0.005    0.000    0.527    0.025 {built-in method _imp.exec_dynamic}
+     5385    0.468    0.000    0.468    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+     5120    0.002    0.000    0.426    0.000 {method 'sum' of 'numpy.ndarray' objects}
+
+
+Fri Nov 27 09:22:33 2026    results/profiling/job-38554/baseline.pstats
+
+         176280 function calls (173844 primitive calls) in 15.434 seconds
+
+   Ordered by: internal time
+   List reduced from 1245 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      256   12.665    0.049   13.294    0.052 simulate.py:38(simulate_batch)
+       31    1.779    0.057    1.779    0.057 {built-in method _imp.create_dynamic}
+     5385    0.468    0.000    0.468    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      256    0.092    0.000    0.092    0.000 {method 'accumulate' of 'numpy.ufunc' objects}
+      209    0.088    0.000    0.088    0.000 {method 'read' of '_io.BufferedReader' objects}
+        3    0.059    0.020    0.059    0.020 {method 'tofile' of 'numpy.ndarray' objects}
+      256    0.047    0.000    0.048    0.000 numeric.py:323(full)
+      257    0.042    0.000   14.010    0.055 simulate.py:75(generate)
+        1    0.040    0.040   14.137   14.137 simulate.py:104(run)
+      209    0.026    0.000    0.026    0.000 {built-in method _io.open_code}
+      598    0.015    0.000    0.015    0.000 {built-in method posix.stat}
+      256    0.010    0.000    0.147    0.001 simulate.py:32(maximum_drawdown)
+        2    0.009    0.004    0.009    0.004 {method 'partition' of 'numpy.ndarray' objects}
+      122    0.007    0.000    0.007    0.000 {built-in method marshal.loads}
+    31/21    0.005    0.000    0.527    0.025 {built-in method _imp.exec_dynamic}
+      413    0.004    0.000    0.008    0.000 inspect.py:882(cleandoc)
+        1    0.004    0.004   14.014   14.014 simulate.py:86(compute)
+  280/277    0.003    0.000    0.006    0.000 {built-in method builtins.__build_class__}
+      256    0.002    0.000    0.003    0.000 function_base.py:27(linspace)
+      257    0.002    0.000    0.002    0.000 _ufunc_config.py:496(inner)
+     5120    0.002    0.000    0.426    0.000 {method 'sum' of 'numpy.ndarray' objects}
+      122    0.002    0.000    0.009    0.000 <frozen importlib._bootstrap_external>:755(_compile_bytecode)
+23148/23046    0.001    0.000    0.002    0.000 {built-in method builtins.len}
+     5120    0.001    0.000    0.424    0.000 _methods.py:47(_sum)
+    20480    0.001    0.000    0.001    0.000 multiarray.py:406(where)
+
+

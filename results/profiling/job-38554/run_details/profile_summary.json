@@ -1,0 +1,6 @@
+{
+  "profiled_compute_seconds": 14.014013927429914,
+  "simulate_batch_cumulative_seconds": 13.294395603000002,
+  "rough_non_batch_fraction": 0.05134990789622303,
+  "caution": "Diagnostic estimate only. Profiler overhead and timer boundaries affect it. Native NumPy calls hide internal work. Do not sum overlapping cumulative times or claim this explains all parallel overhead."
+}
