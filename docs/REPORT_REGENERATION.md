@@ -62,7 +62,7 @@ The script retains labels and allocation caveats from the existing plotters; it 
 
 ## Work checked so far
 
-Local regeneration completed successfully, including numerical agreement with saved summary tables and preservation of original evidence. No simulation was run. A run in my own university cluster account and my review of the final selected report assets are still pending.
+Local regeneration completed successfully, including numerical agreement with saved summary tables and preservation of original evidence. No simulation was run. I subsequently ran both commands successfully from my own university cluster account on fortran. See CLUSTER_REGENERATION.md for the evidence. My review of the final selected report assets remains pending.
 
 ## Verification on my Mac — 4 December 2026
 

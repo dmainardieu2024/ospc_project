@@ -1,0 +1,22 @@
+Saved strong_scaling.png, strong_scaling.pdf, and scaling_summary.csv in /tmp/tmpebpju7ih/build/experiments/strong_scaling
+Saved strong_scaling.png, strong_scaling.pdf, and scaling_summary.csv in /tmp/tmpebpju7ih/build/experiments/shared_memory
+Saved strong_scaling.png, strong_scaling.pdf, and scaling_summary.csv in /tmp/tmpebpju7ih/build/experiments/preliminary_scaling
+Saved weak_scaling.png and weak_scaling.pdf in /tmp/tmpebpju7ih/build/experiments/weak_scaling/figures
+normal  99th pct   6.50%  worst-1% mean   7.26%  >20%: 0.0000% (0 months)  crisis days: 0.00%
+crisis  99th pct  15.40%  worst-1% mean  19.19%  >20%: 0.3095% (198,065 months)  crisis days: 18.20%
+Saved financial_comparison.csv, .png and .pdf in /tmp/tmpebpju7ih/build/experiments/financial_comparison
+Profile serial fraction: 5.1350% including the one-time import, 0.3262% excluding it
+version      n  measured S  effective e  Amdahl S  measured/Amdahl
+processes    2        1.91        4.78%      1.99             0.96
+processes    4        3.71        2.58%      3.96             0.94
+processes    8        6.84        2.43%      7.82             0.87
+processes   16        8.11        6.48%     15.25             0.53
+processes   32        9.30        7.87%     29.06             0.32
+threads      2        2.02       -0.83%      1.99             1.01
+threads      4        4.07       -0.58%      3.96             1.03
+threads      8        7.76        0.44%      7.82             0.99
+threads     16       12.04        2.19%     15.25             0.79
+threads     32       10.59        6.52%     29.06             0.36
+Saved /tmp/tmpebpju7ih/build/experiments/amdahl/amdahl_estimates.csv and profile_serial_fraction.json
+Completed: /tmp/tmpebpju7ih/build/INDEX.md
+PASS: saved CSVs match rebuilt tables; six figure pairs; evidence unchanged; existing outputs and invalid timings rejected.
