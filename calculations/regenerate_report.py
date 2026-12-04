@@ -1,0 +1,257 @@
+"""Rebuild report assets from saved evidence only; never submit or run simulations."""
+import argparse
+import csv
+import hashlib
+import json
+import math
+import platform
+import pstats
+import shutil
+import statistics as st
+import subprocess
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RECIPE = {
+    'strong_scaling': 'results/strong_scaling',
+    'shared_memory': 'results/shared_memory/job-31751',
+    'preliminary_scaling': 'archive/preliminary_scaling',
+    'weak_scaling': 'results/weak_scaling/job-38586',
+}
+
+
+def read_csv(path):
+    with path.open(newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def write_csv(path, rows):
+    if not rows:
+        raise ValueError(f'No rows for {path}')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('w', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
+def timing_groups(rows, metadata):
+    if metadata.get('status') != 'completed':
+        raise ValueError('Timing metadata must say completed')
+    groups = defaultdict(list)
+    for r in rows:
+        if r['correct'] != 'True':
+            raise ValueError('Incorrect timing result')
+        value = float(r['elapsed_seconds'])
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError('Timing must be finite and positive')
+        groups[(r['version'], int(r['workers']))].append(r)
+    workers = metadata.get('workers') or [int(n) for n in metadata['problem_sizes']]
+    expected = {(m, n) for m in metadata['methods'] for n in workers} | {('sequential', 1)}
+    if set(groups) != expected or any(len(v) != metadata['repeats'] for v in groups.values()):
+        raise ValueError('Missing configurations or repetitions')
+    for key, group in groups.items():
+        if len({r['repetition'] for r in group}) != len(group):
+            raise ValueError(f'Duplicate repetition: {key}')
+    return groups
+
+
+def weak_summary(groups):
+    med = {key: {phase: st.median(float(r[phase]) for r in group)
+            for phase in ['elapsed_seconds','pool_start_seconds','compute_seconds','shutdown_seconds']}
+           for key, group in groups.items()}
+    result = []
+    for (method, n), m in sorted(med.items()):
+        group = groups[(method,n)]
+        elapsed = [float(r['elapsed_seconds']) for r in group]
+        one = med[(method,1)]
+        result.append(dict(version=method, workers=n, problem_size=int(group[0]['problem_size']),
+            repeats=len(group), median_elapsed_seconds=m['elapsed_seconds'],
+            min_elapsed_seconds=min(elapsed), max_elapsed_seconds=max(elapsed),
+            median_pool_start_seconds=m['pool_start_seconds'], median_compute_seconds=m['compute_seconds'],
+            median_shutdown_seconds=m['shutdown_seconds'],
+            weak_efficiency_elapsed=one['elapsed_seconds']/m['elapsed_seconds'],
+            weak_efficiency_compute=one['compute_seconds']/m['compute_seconds']))
+    return result
+
+
+def markdown_table(path):
+    rows = read_csv(path)
+    fields = list(rows[0])
+    def escape(v):
+        return str(v).replace('|', '\\|').replace('\n',' ')
+    lines = ['| ' + ' | '.join(fields) + ' |', '| ' + ' | '.join(['---']*len(fields)) + ' |']
+    lines += ['| ' + ' | '.join(escape(r[k]) for k in fields) + ' |' for r in rows]
+    path.with_suffix('.md').write_text('\n'.join(lines)+'\n')
+
+
+def run_module(module, *args):
+    subprocess.run([sys.executable,'-m',module,*map(str,args)], cwd=ROOT, check=True)
+
+
+def rebuild(output):
+    # Inputs include CSV observations plus the JSON/profiler/text evidence needed
+    # for workload provenance, resource tables and cProfile. They are never modified.
+    inputs = sorted(p for folder in ['results','archive/preliminary_scaling']
+                    for p in (ROOT/folder).rglob('*')
+                    if p.is_file() and p.suffix in {'.csv','.json','.txt','.out','.pstats'})
+    hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
+    sources = []
+    for label, relative in RECIPE.items():
+        src = ROOT/relative
+        dest = output/'experiments'/label
+        for name in ['measurements/timings.csv','run_details/metadata.json']:
+            target = dest/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src/name,target)
+        metadata = json.loads((dest/'run_details/metadata.json').read_text())
+        rows = read_csv(dest/'measurements/timings.csv')
+        groups = timing_groups(rows, metadata)
+        if label == 'weak_scaling':
+            for (method,n), group in groups.items():
+                if any(int(r['problem_size']) != metadata['months_per_worker']*n for r in group):
+                    raise ValueError('Weak-scaling workload mismatch')
+            write_csv(dest/'measurements/weak_scaling_summary.csv', weak_summary(groups))
+            run_module('calculations.plot_weak_scaling',dest)
+        else:
+            run_module('calculations.plot_scaling',dest)
+        sources.append((label,relative))
+    normal = ROOT/'results/financial_comparison/job-38558/measurements/normal_summary.json'
+    crisis = ROOT/'results/one_cpu_baseline/measurements/crisis_summary.json'
+    run_module('calculations.financial_comparison','--normal',normal,'--crisis',crisis,
+               '--output',output/'experiments/financial_comparison')
+    run_module('calculations.amdahl', '--profile',ROOT/'results/profiling/job-38554/run_details/baseline.pstats',
+               '--scaling',output/'experiments/strong_scaling/measurements/scaling_summary.csv',
+               '--output',output/'experiments/amdahl')
+    # Every committed CSV gets a readable table, including raw timings and example
+    # paths. Derived experiment summaries above are rebuilt from raw timings.
+    for p in inputs:
+        if p.suffix == '.csv':
+            rows = read_csv(p)
+            if not rows:
+                raise ValueError(f'Empty CSV: {p}')
+            write_csv(output/'tables'/p.relative_to(ROOT),rows)
+    # Use rebuilt derived tables in the source-shaped table catalogue as well.
+    for label, relative in RECIPE.items():
+        summary_name = 'weak_scaling_summary.csv' if label == 'weak_scaling' else 'scaling_summary.csv'
+        write_csv(output/'tables'/relative/'measurements'/summary_name,
+                  read_csv(output/'experiments'/label/'measurements'/summary_name))
+    for label, filename in [('financial_comparison','financial_comparison.csv'),('amdahl','amdahl_estimates.csv')]:
+        write_csv(output/'tables/results'/label/filename, read_csv(output/'experiments'/label/filename))
+    # Recalculate descriptive seed summaries rather than relying on copied summaries.
+    for kind, job in [('sampling_variation','32103'),('parameter_sensitivity','32422')]:
+        src = ROOT/f'results/{kind}/job-{job}/measurements/seed_estimates.csv'
+        rows = read_csv(src)
+        metrics = ['drawdown_99th_percentile','mean_drawdown_worst_one_percent',
+                   'probability_drawdown_above_20_percent','fraction_months_with_crisis_days']
+        result, paired = [], []
+        key = 'model' if kind == 'sampling_variation' else 'case'
+        baseline = {r['seed']:r for r in rows if r.get('case')=='baseline'}
+        for name in dict.fromkeys(r[key] for r in rows):
+            group = [r for r in rows if r[key]==name]
+            if len(group)<3 or len({r['seed'] for r in group}) != len(group):
+                raise ValueError('Insufficient or duplicate seed evidence')
+            for metric in metrics:
+                values = [float(r[metric])*100 for r in group]
+                if kind == 'sampling_variation':
+                    result.append(dict(model=name,metric=metric,seed_count=len(group),mean_percent=st.mean(values),
+                        sample_sd_percentage_points=st.stdev(values),min_percent=min(values),
+                        max_percent=max(values),range_percentage_points=max(values)-min(values)))
+                else:
+                    changes = [(float(r[metric])-float(baseline[r['seed']][metric]))*100 for r in group]
+                    result.append(dict(case=name,metric=metric,seed_count=len(group),mean_percent=st.mean(values),
+                        mean_paired_change_pp=st.mean(changes),sample_sd_paired_change_pp=st.stdev(changes),
+                        min_paired_change_pp=min(changes),max_paired_change_pp=max(changes)))
+                    if name!='baseline':
+                        for r, value, change in zip(group,values,changes):
+                            paired.append(dict(case=name,metric=metric,seed=r['seed'],
+                                baseline_percent=float(baseline[r['seed']][metric])*100,
+                                variant_percent=value,paired_change_pp=change))
+        dest = output/'tables'/src.parent.relative_to(ROOT)
+        write_csv(dest/('sampling_spread.csv' if kind=='sampling_variation' else 'sensitivity_summary.csv'),result)
+        if paired:
+            write_csv(dest/'paired_changes.csv',paired)
+    # Machine-readable tables for evidence that was not saved as CSV.
+    for p in inputs:
+        if p.name.endswith('_summary.json') or p.name in {'profile_serial_fraction.json','baseline_verification.json'}:
+            data = json.loads(p.read_text())
+            scalar = [dict(field=k,value=v) for k,v in data.items() if not isinstance(v,(dict,list))]
+            if scalar:
+                write_csv(output/'tables'/p.relative_to(ROOT).with_suffix('.csv'),scalar)
+        if p.name in {'resources.txt','resource_usage.txt','strace_summary.txt'}:
+            # Keep full literal lines: no guesses about platform-specific time/strace formats.
+            write_csv(output/'tables'/p.relative_to(ROOT).with_suffix('.csv'),
+                      [dict(line=i,text=line) for i,line in enumerate(p.read_text().splitlines(),1)])
+    profile = pstats.Stats(str(ROOT/'results/profiling/job-38554/run_details/baseline.pstats'))
+    functions = [dict(file=k[0],line=k[1],function=k[2],primitive_calls=v[0],total_calls=v[1],
+                      exclusive_seconds=v[2],cumulative_seconds=v[3]) for k,v in profile.stats.items()]
+    for field in ['exclusive_seconds','cumulative_seconds']:
+        write_csv(output/'tables/profiling'/f'top25_{field}.csv',sorted(functions,key=lambda r:r[field],reverse=True)[:25])
+    # Curated Amdahl figure supplements the existing five figure sets.
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig,ax = plt.subplots(figsize=(7,4.5))
+    rows = read_csv(output/'experiments/amdahl/amdahl_estimates.csv')
+    colors = {'threads':'#2878B5','processes':'#D46A28','shared':'#3A9A5B'}
+    for method in dict.fromkeys(r['version'] for r in rows):
+        group = sorted([r for r in rows if r['version']==method],key=lambda r:int(r['workers']))
+        ax.plot([int(r['workers']) for r in group],[float(r['measured_speedup']) for r in group],'o-',label=method, color=colors.get(method))
+    group = sorted({int(r['workers']):float(r['amdahl_speedup_from_profile']) for r in rows}.items())
+    ax.plot(*zip(*group),'k--',label='Amdahl: profile estimate')
+    ax.set(xlabel='Workers',ylabel='Speed-up versus sequential',title='Profile prediction and measured strong scaling')
+    ax.set_xscale('log',base=2)
+    ax.set_xticks([n for n,_ in group],[str(n) for n,_ in group])
+    ax.legend(); ax.grid(alpha=.2)
+    fig.text(.5,.015,'Strong scaling spans allocations after preemption; profile estimate is diagnostic.',ha='center',fontsize=8)
+    fig.tight_layout(rect=(0,.05,1,1))
+    for ext in ['png','pdf']:
+        fig.savefig(output/'experiments/amdahl'/f'amdahl.{ext}',dpi=180)
+    plt.close(fig)
+    for p in sorted(output.rglob('*.csv')):
+        markdown_table(p)
+    if any(hashlib.sha256((ROOT/p).read_bytes()).hexdigest()!=h for p,h in hashes.items()):
+        raise ValueError('Source evidence changed during regeneration')
+    code = sorted((ROOT/'calculations').glob('*.py'))
+    import numpy as np
+    manifest = dict(status='completed',python=platform.python_version(),numpy=np.__version__,matplotlib=matplotlib.__version__,
+        inputs_sha256=hashes,code_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in code},
+        outputs=[str(p.relative_to(output)) for p in sorted(output.rglob('*')) if p.is_file()],
+        recipes=dict(sources),note='Saved evidence only. No simulations. CSV/JSON/text/profile inputs retained; original results untouched.')
+    (output/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    figures=sorted(output.rglob('*.png'))
+    tables=sorted(output.rglob('*.md'))
+    lines=['# Regenerated report assets','','Generated from saved evidence only. See manifest.json for input hashes.',
+        '','Figures preserve original experiment labels and allocation limitations. Archived preliminary figures are labelled by their original plotter.',
+        '','## Figures','']
+    for p in figures:
+        relative=p.relative_to(output).as_posix()
+        lines += [f'### {p.parent.parent.name}',f'![{p.stem}]({relative})','']
+    lines+=['## Tables','','All saved CSVs have a readable table. Experiment summaries are recalculated from raw timings;',
+            'sampling and sensitivity summaries are recalculated from individual seed estimates.','']
+    lines += [f'- [{p.relative_to(output)}]({p.relative_to(output).as_posix()})' for p in tables]
+    (output/'INDEX.md').write_text('\n'.join(lines)+'\n')
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output',type=Path,default=ROOT/'report_generated')
+    args=parser.parse_args()
+    output=args.output.resolve()
+    if output.exists():
+        parser.error('Output exists; choose a fresh folder to preserve previous builds')
+    if output==ROOT or ROOT in output.parents and output.relative_to(ROOT).parts[0] in {'results','archive','calculations','docs'}:
+        parser.error('Output must not be inside source/evidence folders')
+    output.mkdir(parents=True)
+    try:
+        rebuild(output)
+    except Exception:
+        (output/'FAILED.txt').write_text('Build failed. Do not use partial assets; inspect terminal error.\n')
+        raise
+    print(f'Completed: {output / "INDEX.md"}')
+
+
+if __name__=='__main__':
+    main()
