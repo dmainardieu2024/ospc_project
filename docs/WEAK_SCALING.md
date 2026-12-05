@@ -1,6 +1,6 @@
 # Weak scaling
 
-Diego Alfaro — 27 November 2026. Job 38586 on haskell.
+Diego Alfaro — 27 November 2026 (job 38586); pinning test 5 December 2026 (job 42908). Both on haskell.
 
 ## 1. Question
 
@@ -63,19 +63,42 @@ All 1, 2, 4 and 8-worker results stay at 0.95 or above; the full table, includin
 
 **What we think causes the loss (not yet measured)**
 
-What all methods share is the hardware. All 32 cores belong to one processor, so every worker uses the same memory controllers and shared caches; the simulation creates and fills large temporary arrays every simulated day (see PROFILING.md, Section 3), which makes it sensitive to memory bandwidth. In addition, the 64 logical CPUs are two hardware threads on each of 32 cores, and Linux may place two busy workers on the same core, where each runs at about half speed (Lecture 16). A threefold slowdown is more than core sharing alone would cause, which points to memory bandwidth as well. These are hypotheses consistent with the data; this experiment does not separate them.
+What all methods share is the hardware. All 32 cores belong to one processor, so every worker uses the same memory controllers and shared caches; the simulation creates and fills large temporary arrays every simulated day (see PROFILING.md, Section 3), which makes it sensitive to memory bandwidth. In addition, the 64 logical CPUs are two hardware threads on each of 32 cores, and Linux may place two busy workers on the same core, where each runs at about half speed (Lecture 16). A threefold slowdown is more than core sharing alone would cause, which points to memory bandwidth as well. These are hypotheses consistent with the data; this experiment does not separate them. Section 7 tests the core-sharing part.
 
 ## 6. Limitations
 
 - Medium problem sizes: 524,288 months per worker (about 6.5 s of work), up to 16,777,216 months in total, below the 64,000,000-month workload of strong scaling.
 - One job on 27 November; other users' jobs shared the node (load about 7–27).
 - Efficiency is measured against each method's own one-worker run, which is slower than the sequential baseline for processes and shared memory (6.94 and 6.88 s against 6.42 s).
-- Worker placement on cores was left to Linux and was not recorded.
+- Worker placement on cores was left to Linux and was not recorded; Section 7 tests its effect.
 - The compute phase includes gathering results in the parent, so it is not purely simulation.
 
-## 7. Next step
+## 7. Pinning test (job 42908)
 
-Lecture 16 (slide 21) shows how to separate the two hypotheses: create the workers first and pin one per physical core. If 32 pinned workers are much faster than 32 unpinned ones, two workers sharing a core explains a large part of the loss; if not, memory bandwidth becomes the main suspect.
+**Question.** Lecture 16 (slide 21) suggests pinning workers to cores to separate the two hypotheses above. If 32 workers pinned to 32 different physical cores are much faster than 32 unpinned workers, two workers sharing a core explains a large part of the loss; if pinned workers lose almost as much, a resource shared by all cores becomes the main suspect.
+
+**Design.** `weak_scaling.py` gained a `--placements` option. *Unpinned* is the behaviour of job 38586: Linux may run a worker on any of the job's 64 logical CPUs. *Pinned* fixes each worker, when it starts, to its own logical CPU, taking one CPU per physical core (`os.sched_setaffinity`). Each worker reports the CPUs it is allowed to use; the run stops unless every pinned worker has exactly one CPU and no two share one, and the CPUs are saved in the `worker_cpus` column. The parent process is not pinned. Job 42908 used the same work per worker as job 38586 (524,288 months), 1 and 32 workers, threads, processes and shared memory, each unpinned and pinned, plus the sequential baseline: 13 configurations, 5 repetitions in shuffled order, 65 timed runs on 64 logical CPUs of haskell. Every result matched its sequential reference. A 2-CPU preview (`results/weak_scaling/check_outputs/pinning_preview.txt`) only tests that pinning works, not its effect on run time. If a preview has fewer physical cores than workers, the script falls back to one logical CPU per worker; outside `--local-preview` it refuses to run instead.
+
+**Results.** Compute time, median of 5 (min–max); efficiency = the same placement's one-worker median divided by its 32-worker median.
+
+| Method | 1 worker, unpinned / pinned (s) | 32 workers, unpinned (s) | 32 workers, pinned (s) | Pinned − unpinned | Efficiency, unpinned → pinned |
+|---|---|---|---|---:|---|
+| Threads | 6.41 / 6.43 | 25.87 (23.60–26.49) | 20.49 (18.15–21.04) | −5.38 s (−21%) | 0.25 → 0.31 |
+| Processes | 6.87 / 6.79 | 27.16 (24.76–28.52) | 20.16 (18.94–20.55) | −7.00 s (−26%) | 0.25 → 0.34 |
+| Shared memory | 6.84 / 6.83 | 21.65 (20.11–22.68) | 19.62 (18.78–20.68) | −2.03 s (−9%) | 0.32 → 0.35 |
+
+The sequential baseline took 6.50 s. The node's one-minute load at the start of the 32-worker runs was 49.8–78.9, in the same range for pinned and unpinned runs, because the two were interleaved.
+
+**Interpretation**
+
+- **With one worker, pinning changes nothing** (differences under 0.1 s), as expected: a single worker cannot share a core with another one.
+- **For threads and processes, pinning clearly helps at 32 workers.** Every pinned repetition was faster than every unpinned one, and the median compute time fell by 21% and 26%.
+- **For shared memory the effect is not clear.** The median fell by 9%, but the ranges overlap (the fastest unpinned run, 20.11 s, beat two pinned ones), so five repetitions cannot separate it from run-to-run variation.
+- **Most of the loss remains.** Even with one worker per physical core, 32 workers take about three times as long as one (efficiency 0.31–0.35). Core sharing or worker placement explains part of the weak-scaling loss, not most of it. This supports, but does not prove, the hypothesis that a resource shared by all cores, such as memory bandwidth or the shared caches, limits the 32-worker runs; that would need a direct memory measurement.
+- **Pinning changes two things at once.** It prevents two workers from sharing a core and stops Linux from moving workers between CPUs. This test cannot say which of the two produced the gain.
+- **The unpinned runs were slower than in job 38586** (compute medians 25.87, 27.16 and 21.65 s against 19.22, 23.18 and 18.81 s), while the node was more loaded (about 50–79 against 7–27). The pinned medians (19.62–20.49 s) are close to the job 38586 unpinned values. The valid comparison is pinned against unpinned *within* job 42908; comparisons across the two jobs mix in different node conditions.
+
+**Limitations.** One job; five repetitions; only 1 and 32 workers; other users' jobs shared the node (when the job was submitted: 24 and 8 CPUs); the parent process was not pinned. Job 38586 ran an earlier version of `weak_scaling.py` without `--placements` (its `metadata.json` records that file's hash); with the default placement the new version runs the same experiment.
 
 ## 8. Files and how to reproduce
 
@@ -88,16 +111,21 @@ Lecture 16 (slide 21) shows how to separate the two hypotheses: create the worke
 | `results/weak_scaling/job-38586/run_details/` | `metadata.json` (settings, CPUs, layout, source hashes), Slurm log, job status |
 | `results/weak_scaling/job-38586/figures/` | `weak_scaling.png`, `weak_scaling.pdf` |
 | `results/weak_scaling/check_outputs/local_preview.txt` | 2-CPU pipeline test |
+| `calculations/jobs/pinning.slurm` | pinning job script (64 CPUs on haskell) |
+| `results/pinning/job-42908/measurements/` | `timings.csv` (65 runs, with `worker_cpus`), `weak_scaling_summary.csv` |
+| `results/pinning/job-42908/run_details/` | `metadata.json` (including the pinned CPUs), Slurm log, job status |
+| `results/weak_scaling/check_outputs/pinning_preview.txt` | 2-CPU test that pinning works |
 
 From the repository root on the cluster:
 
 ~~~bash
 sbatch calculations/jobs/weak_scaling.slurm      # about 22 minutes; stop your Jupyter server (64 CPUs)
+sbatch calculations/jobs/pinning.slurm           # about 20 minutes; stop your Jupyter server (64 CPUs)
 python -m calculations.plot_weak_scaling results/weak_scaling/job-38586
 ~~~
 
-The job's time limit was lowered from 1:30 to 1:00 while it waited in the queue (`scontrol update`); it ran for 21 min 42 s.
+Job 38586's time limit was lowered from 1:30 to 1:00 while it waited in the queue (`scontrol update`); it ran for 21 min 42 s. Job 42908's limit was lowered from 0:45 to 0:30 in the same way; it ran for 19 min 18 s.
 
 ## AI acknowledgement
 
-This part of the project was developed with the help of Claude (Anthropic), used as a step-by-step guide. Claude proposed the design, wrote the code for `calculations/weak_scaling.py`, `calculations/jobs/weak_scaling.slurm` and `calculations/plot_weak_scaling.py`, tested it on a small local case, explained the results, and drafted this document from them. A first version of the start-up measurement could let one worker take every warm-up task; Claude's local test caught it and the barrier was moved into the warm-up task. Diego Alfaro ran the preview and the cluster job from his own account (pc09, job 38586), verified the outputs, made all commits, and reviewed and adapted the text. All numbers were checked against the files in `results/weak_scaling/`.
+This part of the project was developed with the help of Claude (Anthropic), used as a step-by-step guide. Claude proposed the design, wrote the code for `calculations/weak_scaling.py` (including the pinning option), `calculations/jobs/weak_scaling.slurm`, `calculations/jobs/pinning.slurm` and `calculations/plot_weak_scaling.py`, tested it on small local cases, explained the results, and drafted this document from them. A first version of the start-up measurement could let one worker take every warm-up task; Claude's local test caught it and the barrier was moved into the warm-up task. Diego Alfaro ran the previews and the cluster jobs from his own account (pc09, jobs 38586 and 42908), verified the outputs, made all commits, and reviewed and adapted the text. All numbers were checked against the files in `results/weak_scaling/` and `results/pinning/`.
