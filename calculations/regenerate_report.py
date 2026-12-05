@@ -19,6 +19,7 @@ RECIPE = {
     'shared_memory': 'results/shared_memory/job-31751',
     'preliminary_scaling': 'archive/preliminary_scaling',
     'weak_scaling': 'results/weak_scaling/job-38586',
+    'pinning': 'results/pinning/job-42908',
 }
 
 
@@ -49,7 +50,12 @@ def timing_groups(rows, metadata):
             raise ValueError('Timing must be finite and positive')
         groups[(r['version'], int(r['workers']))].append(r)
     workers = metadata.get('workers') or [int(n) for n in metadata['problem_sizes']]
-    expected = {(m, n) for m in metadata['methods'] for n in workers} | {('sequential', 1)}
+    placements = metadata.get('placements', ['unpinned'])
+    if not placements or any(p not in {'unpinned','pinned'} for p in placements):
+        raise ValueError('Unknown worker placement')
+    versions = [m + ('-pinned' if p == 'pinned' else '')
+                for m in metadata['methods'] for p in placements]
+    expected = {(m, n) for m in versions for n in workers} | {('sequential', 1)}
     if set(groups) != expected or any(len(v) != metadata['repeats'] for v in groups.values()):
         raise ValueError('Missing configurations or repetitions')
     for key, group in groups.items():
@@ -75,6 +81,66 @@ def weak_summary(groups):
             weak_efficiency_elapsed=one['elapsed_seconds']/m['elapsed_seconds'],
             weak_efficiency_compute=one['compute_seconds']/m['compute_seconds']))
     return result
+
+
+def validate_pinning(groups, metadata):
+    """Check saved worker placement and matching outputs, without running workers."""
+    topology = {}
+    for line in metadata['cpu_topology_lscpu'].splitlines():
+        if line and not line.startswith('#'):
+            cpu, core, socket = map(int, line.split(','))
+            topology[cpu] = (socket, core)
+    digests = defaultdict(set)
+    for (method, n), group in groups.items():
+        for row in group:
+            digests[int(row['problem_size'])].add(row['result_digest'])
+            if method.endswith('-pinned'):
+                cpus = [int(cpu) for cpu in row['worker_cpus'].split()]
+                if (len(cpus) != n or len(set(cpus)) != n or
+                    set(cpus) != set(metadata['pin_cpus'][:n]) or
+                    not set(cpus) <= set(metadata['allowed_logical_cpus']) or
+                    len({topology[cpu] for cpu in cpus}) != n):
+                    raise ValueError('Pinned worker CPUs do not identify distinct allocated physical cores')
+    if any(len(values) != 1 for values in digests.values()):
+        raise ValueError('Pinning result digests disagree at the same problem size')
+
+
+def plot_pinning(summary, metadata, directory):
+    """Keep placement explicit; compare only measurements within this job."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    colors = {'threads':'#2878B5','processes':'#D46A28','shared':'#3A9A5B'}
+    names = {'threads':'Threads','processes':'Processes','shared':'Shared memory'}
+    workers = sorted(int(n) for n in metadata['problem_sizes'])
+    fig, axes = plt.subplots(1, len(workers), figsize=(6*len(workers),4.8), squeeze=False)
+    for ax, n in zip(axes[0], workers):
+        for offset, pinned in [(-0.18,False),(0.18,True)]:
+            versions = [m + ('-pinned' if pinned else '') for m in metadata['methods']]
+            rows = [next(r for r in summary if r['version']==v and int(r['workers'])==n) for v in versions]
+            medians = [float(r['median_elapsed_seconds']) for r in rows]
+            errors = [[m-float(r['min_elapsed_seconds']) for m,r in zip(medians,rows)],
+                      [float(r['max_elapsed_seconds'])-m for m,r in zip(medians,rows)]]
+            bars = ax.bar([i+offset for i in range(len(rows))],medians,width=.34,
+                color=[colors[m] for m in metadata['methods']],
+                alpha=1 if pinned else .45, hatch='//' if pinned else '',
+                label='Pinned: one worker per core' if pinned else 'Unpinned',
+                yerr=errors,capsize=3)
+            ax.bar_label(bars,fmt='%.2f',padding=3,fontsize=8)
+        ax.set_xticks(range(len(metadata['methods'])),[names[m] for m in metadata['methods']])
+        ax.set_title(f'{n} worker(s); {metadata["months_per_worker"]*n:,} months')
+        ax.set_ylabel('Total elapsed time (seconds)')
+        ax.set_ylim(0,ax.get_ylim()[1]*1.18)
+        ax.grid(axis='y',alpha=.2); ax.set_axisbelow(True)
+        ax.legend(fontsize=8,loc='upper left')
+    fig.suptitle(f'Worker pinning: same-job comparison on {metadata["node"]}, job {metadata["slurm_job_id"]}')
+    fig.text(.5,.015,f'{metadata["repeats"]} repetitions; bars show medians, error bars min–max. '
+             'Elapsed time includes pool start, compute and shutdown.',ha='center',fontsize=8)
+    fig.tight_layout(rect=(0,.06,1,.93))
+    figures = directory/'figures'; figures.mkdir(exist_ok=True)
+    for suffix in ['png','pdf']:
+        fig.savefig(figures/f'pinning.{suffix}',dpi=180)
+    plt.close(fig)
 
 
 def markdown_table(path):
@@ -109,12 +175,16 @@ def rebuild(output):
         metadata = json.loads((dest/'run_details/metadata.json').read_text())
         rows = read_csv(dest/'measurements/timings.csv')
         groups = timing_groups(rows, metadata)
-        if label == 'weak_scaling':
+        if label in {'weak_scaling', 'pinning'}:
             for (method,n), group in groups.items():
                 if any(int(r['problem_size']) != metadata['months_per_worker']*n for r in group):
                     raise ValueError('Weak-scaling workload mismatch')
             write_csv(dest/'measurements/weak_scaling_summary.csv', weak_summary(groups))
-            run_module('calculations.plot_weak_scaling',dest)
+            if label == 'pinning':
+                validate_pinning(groups, metadata)
+                plot_pinning(read_csv(dest/'measurements/weak_scaling_summary.csv'), metadata, dest)
+            else:
+                run_module('calculations.plot_weak_scaling',dest)
         else:
             run_module('calculations.plot_scaling',dest)
         sources.append((label,relative))
@@ -135,7 +205,7 @@ def rebuild(output):
             write_csv(output/'tables'/p.relative_to(ROOT),rows)
     # Use rebuilt derived tables in the source-shaped table catalogue as well.
     for label, relative in RECIPE.items():
-        summary_name = 'weak_scaling_summary.csv' if label == 'weak_scaling' else 'scaling_summary.csv'
+        summary_name = 'weak_scaling_summary.csv' if label in {'weak_scaling','pinning'} else 'scaling_summary.csv'
         write_csv(output/'tables'/relative/'measurements'/summary_name,
                   read_csv(output/'experiments'/label/'measurements'/summary_name))
     for label, filename in [('financial_comparison','financial_comparison.csv'),('amdahl','amdahl_estimates.csv')]:
