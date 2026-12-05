@@ -1,0 +1,84 @@
+Node: haskell, job: 42908, logical CPUs: 64
+PASS: normal, threads, 1 workers; byte-identical=True
+PASS: normal, threads, 2 workers; byte-identical=True
+PASS: normal, processes, 1 workers; byte-identical=True
+PASS: normal, processes, 2 workers; byte-identical=True
+PASS: crisis, threads, 1 workers; byte-identical=True
+PASS: crisis, threads, 2 workers; byte-identical=True
+PASS: crisis, processes, 1 workers; byte-identical=True
+PASS: crisis, processes, 2 workers; byte-identical=True
+All tested parallel outputs match the sequential baseline.
+This checks correctness, not scaling performance.
+PASS: normal, shared memory, 1 workers; byte-identical=True; 3 blocks created and removed
+PASS: normal, shared memory, 2 workers; byte-identical=True; 3 blocks created and removed
+PASS: crisis, shared memory, 1 workers; byte-identical=True; 3 blocks created and removed
+PASS: crisis, shared memory, 2 workers; byte-identical=True; 3 blocks created and removed
+All shared-memory outputs match the sequential baseline; no blocks left behind.
+reference for  1 workers: 524,288 months, 6.83 s
+reference for 32 workers: 16,777,216 months, 210.44 s
+repeat 1: shared-pinned      1 workers,     524,288 months: start   0.14s, compute    6.83s, shutdown  0.02s, correct=True
+repeat 1: threads-pinned     1 workers,     524,288 months: start   0.00s, compute    6.43s, shutdown  0.00s, correct=True
+repeat 1: threads           32 workers,  16,777,216 months: start   0.02s, compute   26.49s, shutdown  0.00s, correct=True
+repeat 1: threads            1 workers,     524,288 months: start   0.00s, compute    6.30s, shutdown  0.00s, correct=True
+repeat 1: processes-pinned   1 workers,     524,288 months: start   0.11s, compute    6.89s, shutdown  0.02s, correct=True
+repeat 1: sequential         1 workers,     524,288 months: start   0.00s, compute    6.49s, shutdown  0.00s, correct=True
+repeat 1: processes         32 workers,  16,777,216 months: start   0.17s, compute   26.01s, shutdown  0.14s, correct=True
+repeat 1: threads-pinned    32 workers,  16,777,216 months: start   0.03s, compute   18.15s, shutdown  0.00s, correct=True
+repeat 1: shared             1 workers,     524,288 months: start   0.10s, compute    6.77s, shutdown  0.02s, correct=True
+repeat 1: shared            32 workers,  16,777,216 months: start   0.18s, compute   22.68s, shutdown  0.84s, correct=True
+repeat 1: processes-pinned  32 workers,  16,777,216 months: start   0.17s, compute   20.13s, shutdown  0.05s, correct=True
+repeat 1: shared-pinned     32 workers,  16,777,216 months: start   0.31s, compute   20.21s, shutdown  0.58s, correct=True
+repeat 1: processes          1 workers,     524,288 months: start   0.10s, compute    6.77s, shutdown  0.02s, correct=True
+repeat 2: threads-pinned     1 workers,     524,288 months: start   0.00s, compute    6.41s, shutdown  0.00s, correct=True
+repeat 2: processes         32 workers,  16,777,216 months: start   0.17s, compute   28.45s, shutdown  0.06s, correct=True
+repeat 2: shared-pinned      1 workers,     524,288 months: start   0.11s, compute    7.34s, shutdown  0.02s, correct=True
+repeat 2: threads-pinned    32 workers,  16,777,216 months: start   0.02s, compute   20.49s, shutdown  0.00s, correct=True
+repeat 2: shared            32 workers,  16,777,216 months: start   0.96s, compute   21.98s, shutdown  0.99s, correct=True
+repeat 2: threads            1 workers,     524,288 months: start   0.00s, compute    6.41s, shutdown  0.00s, correct=True
+repeat 2: shared-pinned     32 workers,  16,777,216 months: start   0.63s, compute   18.78s, shutdown  0.56s, correct=True
+repeat 2: shared             1 workers,     524,288 months: start   0.11s, compute    6.84s, shutdown  0.02s, correct=True
+repeat 2: processes-pinned   1 workers,     524,288 months: start   0.11s, compute    6.82s, shutdown  0.02s, correct=True
+repeat 2: processes-pinned  32 workers,  16,777,216 months: start   0.17s, compute   20.16s, shutdown  0.06s, correct=True
+repeat 2: processes          1 workers,     524,288 months: start   0.10s, compute    6.90s, shutdown  0.02s, correct=True
+repeat 2: sequential         1 workers,     524,288 months: start   0.00s, compute    6.53s, shutdown  0.00s, correct=True
+repeat 2: threads           32 workers,  16,777,216 months: start   0.02s, compute   23.60s, shutdown  0.00s, correct=True
+repeat 3: threads-pinned     1 workers,     524,288 months: start   0.00s, compute    6.32s, shutdown  0.00s, correct=True
+repeat 3: shared            32 workers,  16,777,216 months: start   0.18s, compute   20.72s, shutdown  0.53s, correct=True
+repeat 3: processes         32 workers,  16,777,216 months: start   0.17s, compute   24.76s, shutdown  0.07s, correct=True
+repeat 3: shared-pinned     32 workers,  16,777,216 months: start   1.05s, compute   20.68s, shutdown  0.92s, correct=True
+repeat 3: threads           32 workers,  16,777,216 months: start   0.02s, compute   25.94s, shutdown  0.00s, correct=True
+repeat 3: shared-pinned      1 workers,     524,288 months: start   0.11s, compute    6.70s, shutdown  0.02s, correct=True
+repeat 3: processes-pinned   1 workers,     524,288 months: start   0.10s, compute    6.79s, shutdown  0.02s, correct=True
+repeat 3: threads-pinned    32 workers,  16,777,216 months: start   0.03s, compute   20.91s, shutdown  0.00s, correct=True
+repeat 3: sequential         1 workers,     524,288 months: start   0.00s, compute    6.39s, shutdown  0.00s, correct=True
+repeat 3: threads            1 workers,     524,288 months: start   0.00s, compute    6.35s, shutdown  0.00s, correct=True
+repeat 3: shared             1 workers,     524,288 months: start   0.10s, compute    6.93s, shutdown  0.02s, correct=True
+repeat 3: processes          1 workers,     524,288 months: start   0.10s, compute    6.79s, shutdown  0.02s, correct=True
+repeat 3: processes-pinned  32 workers,  16,777,216 months: start   0.29s, compute   20.55s, shutdown  0.04s, correct=True
+repeat 4: shared             1 workers,     524,288 months: start   0.11s, compute    6.75s, shutdown  0.02s, correct=True
+repeat 4: threads            1 workers,     524,288 months: start   0.00s, compute    6.43s, shutdown  0.00s, correct=True
+repeat 4: shared-pinned      1 workers,     524,288 months: start   0.63s, compute    6.88s, shutdown  0.02s, correct=True
+repeat 4: shared            32 workers,  16,777,216 months: start   0.17s, compute   20.11s, shutdown  0.48s, correct=True
+repeat 4: processes-pinned  32 workers,  16,777,216 months: start   0.17s, compute   18.94s, shutdown  0.04s, correct=True
+repeat 4: processes         32 workers,  16,777,216 months: start   0.21s, compute   27.16s, shutdown  0.06s, correct=True
+repeat 4: threads           32 workers,  16,777,216 months: start   0.02s, compute   25.87s, shutdown  0.00s, correct=True
+repeat 4: sequential         1 workers,     524,288 months: start   0.00s, compute    6.50s, shutdown  0.00s, correct=True
+repeat 4: processes          1 workers,     524,288 months: start   0.12s, compute    6.91s, shutdown  0.02s, correct=True
+repeat 4: processes-pinned   1 workers,     524,288 months: start   0.25s, compute    6.75s, shutdown  0.02s, correct=True
+repeat 4: threads-pinned    32 workers,  16,777,216 months: start   0.02s, compute   19.38s, shutdown  0.00s, correct=True
+repeat 4: threads-pinned     1 workers,     524,288 months: start   0.00s, compute    6.45s, shutdown  0.00s, correct=True
+repeat 4: shared-pinned     32 workers,  16,777,216 months: start   0.17s, compute   19.62s, shutdown  0.57s, correct=True
+repeat 5: threads           32 workers,  16,777,216 months: start   0.02s, compute   25.22s, shutdown  0.00s, correct=True
+repeat 5: processes-pinned  32 workers,  16,777,216 months: start   0.17s, compute   20.41s, shutdown  0.05s, correct=True
+repeat 5: shared-pinned      1 workers,     524,288 months: start   0.10s, compute    6.71s, shutdown  0.02s, correct=True
+repeat 5: sequential         1 workers,     524,288 months: start   0.00s, compute    6.56s, shutdown  0.00s, correct=True
+repeat 5: shared-pinned     32 workers,  16,777,216 months: start   0.18s, compute   19.05s, shutdown  0.76s, correct=True
+repeat 5: threads            1 workers,     524,288 months: start   0.00s, compute    6.62s, shutdown  0.00s, correct=True
+repeat 5: shared             1 workers,     524,288 months: start   0.11s, compute    6.87s, shutdown  0.02s, correct=True
+repeat 5: processes          1 workers,     524,288 months: start   0.10s, compute    6.87s, shutdown  0.02s, correct=True
+repeat 5: processes         32 workers,  16,777,216 months: start   0.16s, compute   28.52s, shutdown  0.08s, correct=True
+repeat 5: shared            32 workers,  16,777,216 months: start   0.18s, compute   21.65s, shutdown  0.97s, correct=True
+repeat 5: threads-pinned    32 workers,  16,777,216 months: start   0.03s, compute   21.04s, shutdown  0.00s, correct=True
+repeat 5: processes-pinned   1 workers,     524,288 months: start   0.11s, compute    6.78s, shutdown  0.02s, correct=True
+repeat 5: threads-pinned     1 workers,     524,288 months: start   0.00s, compute    6.47s, shutdown  0.00s, correct=True
+Saved timings.csv, weak_scaling_summary.csv and metadata.json in results/pinning/job-42908
