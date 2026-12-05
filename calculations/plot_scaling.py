@@ -51,6 +51,7 @@ def main():
         writer.writerows(summary)
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.7))
+    names = {"threads": "threads", "processes": "processes", "shared": "shared memory"}
     colors = {"threads": "#2878B5", "processes": "#D46A28", "shared": "#3A9A5B"}
     for method in dict.fromkeys(metadata["methods"]):
         selected = sorted((row for row in summary if row["version"] == method),
@@ -60,9 +61,9 @@ def main():
         error = [[row["median_seconds"] - row["min_seconds"] for row in selected],
                  [row["max_seconds"] - row["median_seconds"] for row in selected]]
         axes[0].errorbar(x, y, yerr=error, fmt="o-", capsize=4,
-                         color=colors[method], label=method.title())
+                         color=colors[method], label=names[method].capitalize())
         axes[1].plot(x, [row["speedup_vs_sequential"] for row in selected],
-                     "o-", color=colors[method], label=method.title())
+                     "o-", color=colors[method], label=names[method].capitalize())
     workers = sorted(set(metadata["workers"]))
     axes[0].plot(workers, [baseline / n for n in workers], "--", color="0.5", label="Ideal")
     axes[0].axhline(baseline, color="0.3", linestyle=":", label="Sequential median")
@@ -75,7 +76,11 @@ def main():
         axis.set_xlabel("Workers")
         axis.grid(alpha=0.2)
         axis.legend(fontsize=8)
-    label = "LOCAL DEVELOPMENT TEST" if metadata["context"] == "local_preview" else "First cluster strong-scaling experiment"
+    methods = [names[method] for method in dict.fromkeys(metadata["methods"])]
+    methods = methods[0] if len(methods) == 1 else ", ".join(methods[:-1]) + " and " + methods[-1]
+    label = f"Strong scaling: {methods}"
+    if metadata["context"] == "local_preview":
+        label = f"LOCAL DEVELOPMENT TEST · {label}"
     fig.suptitle(f"{label}\n{metadata['scenarios']:,} months · {metadata['settings']['assets']} stocks · {metadata['settings']['days']} days")
     note = (f"{metadata['repeats']} repeats; runtime bars show min–max. Pool startup and gathering included. "
             f"Node: {metadata['node']}; job: {metadata['slurm_job_id']}.")
