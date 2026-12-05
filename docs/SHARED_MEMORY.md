@@ -128,7 +128,7 @@ sequential runs in this same job.
 `archive/preliminary_scaling/`), chosen so the job finishes in about 20 minutes and can
 be compared with it. The sequential median, 25.57 s, does not meet the 10-minute
 workload requirement, so this run does not replace the 64-million-month experiment. A
-full-size shared-memory run is planned (Section 7).
+full-size shared-memory run is planned (Section 8).
 
 **Timing boundary in this job.** Job 31751 ran the version of `compute_shared` in which
 the timer stopped *before* the blocks were closed and unlinked. Section 2 describes the
@@ -145,9 +145,6 @@ node load at the start and end of each), `measurements/scaling_summary.csv`,
 ## 5. Results
 
 ![Strong scaling, job 31751](../results/shared_memory/job-31751/figures/strong_scaling.png)
-
-*The figure's title reads "First cluster strong-scaling experiment" because that text is
-fixed in `plot_scaling.py`; this figure belongs to job 31751.*
 
 **Computation time in seconds: median of 5 runs (minimum–maximum).** Sequential median:
 25.57 s (25.19–25.85).
@@ -187,6 +184,9 @@ fixed in `plot_scaling.py`; this figure belongs to job 31751.*
 
 
 ## 6. Interpretation and limitations
+
+*Points 1 to 3 below describe job 31751 alone. Section 7 adds later evidence from the
+weak-scaling experiments that settles them.*
 
 **1. The medians cannot tell us whether shared memory beats plain processes.** For 8,
 16 and 32 workers, the two methods' minimum–maximum ranges overlap almost completely,
@@ -246,25 +246,86 @@ reject it.
   inferred.
 
 
-## 7. Next steps
+## 7. Evidence from the weak-scaling experiments (jobs 38586 and 42908)
 
-1. **Measure process start-up directly.** A short script (`calculations/overhead.py`)
-   that, for 1 to 32 workers and 10 repeats, times starting a `spawn` pool until every
-   worker is running, and shutting it down, run as its own Slurm job on haskell. If
-   start-up time varies by seconds, it explains most of the variability in Section 6. It
-   also gives the direct overhead measurement that Lecture 16 requires.
-2. **Measure result transfer directly:** the time for a worker to return one batch
-   (~96 KB) against returning nothing. This tests whether transfer, or the parent's
-   handling of results, explains the 0.2–0.3 s seen between the fastest runs.
-3. **Repeat the comparison** with the current timing boundary (cleanup included) and
-   more repeats, to see whether the variability persists at another time.
-4. **Run the full-size comparison** (64,000,000 months; processes and shared memory;
-   1 to 32 workers; 5 repeats). It tests the prediction in Section 1 against the 33 s
-   gap. Estimated at 5–6 hours of the 64-CPU allowance; to be scheduled with the group.
-5. **Small fixes:** make the figure title in `plot_scaling.py` depend on the experiment,
-   and add `results/matplotlib-cache/` to `.gitignore`.
+Diego Alfaro's weak-scaling experiment (`WEAK_SCALING.md`) ran shared memory next to
+threads and processes on haskell with 64 logical CPUs. Its shared-memory runs use the
+same worker function (`parallel_shm.shm_task`) and time the copy-out and unlinking in
+the shutdown phase, as in the current version described in Section 2. Every worker
+simulates 524,288 months, so at 16 and 32 workers the problem is 4 and 8 times the size
+of job 31751.
 
-## 8. Files and how to reproduce
+**Shared memory beat processes in every repetition at 16 and 32 workers** (job 38586,
+run time, minimum–maximum of 5 repetitions):
+
+| Workers | Processes (s) | Shared memory (s) | Threads (s) |
+|---:|---|---|---|
+| 16 | 9.73–13.06 | 8.18–8.51 | 8.28–8.35 |
+| 32 | 22.89–24.08 | 19.10–19.71 | 19.12–19.58 |
+
+- Unlike in job 31751, the ranges do not overlap: the slowest shared-memory run was
+  faster than the fastest process run at both worker counts.
+- The saving is in the compute phase. At 32 workers the median compute time was 23.18 s
+  for processes, 18.81 s for shared memory and 19.22 s for threads.
+- Starting the pool cost about the same for both (0.160 s and 0.157 s at 32 workers).
+  Shared memory's shutdown is longer (0.524 s at 32 workers), because it includes copying
+  the results out and unlinking the blocks, but this is far smaller than the 4.4 s it
+  saves in the compute phase.
+- The large run-to-run variability of job 31751 did not recur. All configurations stayed
+  within 6%, except processes at 16 workers (34%).
+
+**Pinning (job 42908, 32 workers, compute time, median and range of 5 repetitions).**
+Without pinning, shared memory was again faster than processes in every repetition:
+21.65 s (20.11–22.68) against 27.16 s (24.76–28.52). With one worker pinned to each
+physical core, shared memory changed little, 19.62 s (18.78–20.68), within run-to-run
+variation, while processes improved by 26% to 20.16 s (18.94–20.55). The two pinned
+ranges overlap. Part of the advantage of shared memory over processes therefore depends
+on how Linux places the workers; this test does not show why.
+
+**What this changes in Section 6:**
+- **Point 1:** with the weak-scaling workload and unpinned workers, shared memory is
+  consistently faster than plain processes at 16 and 32 workers. The overlap in job 31751
+  came from its variability, not from an absence of difference.
+- **Point 2:** the indication is confirmed. Shared memory removes the extra cost of
+  processes compared with threads. The saving is again larger than the transfer alone
+  would predict: at 32 workers the workers return about 0.4 GB (4,096 batches of about
+  96 KB), which at Lecture 15's rate takes about 0.6 s, against a saving of about 4.4 s.
+  The parent receiving and copying results one batch at a time remains a possible
+  explanation, not yet measured.
+- **Point 3:** pool start-up was timed separately and was at most 0.16 s, so in this job
+  start-up was neither large nor variable. The cause of job 31751's variability is
+  still unknown.
+- **Point 4:** at 8,388,608 and 16,777,216 months, shared memory closed *all* of the gap
+  between processes and threads (compute at 16 workers: processes 10.94 s, threads
+  8.31 s, shared memory 7.99 s), not the small part Section 1 predicted. Whether this
+  also holds for the 33 s gap at the full 64,000,000 months is still untested.
+
+**Limitations.** One job each, with 5 repetitions per configuration; sizes are between
+job 31751 and the full workload; the pinning test covers only 1 and 32 workers.
+
+
+## 8. Next steps
+
+Done since job 31751:
+- **Process start-up measured:** timed separately in job 38586 (at most 0.16 s at
+  32 workers), so the planned `calculations/overhead.py` is no longer needed.
+- **Comparison repeated** at another time with the cleanup timed (jobs 38586 and 42908,
+  Section 7).
+- **Small fixes (5 December):** the figure title in `plot_scaling.py` is now built from
+  the methods in the run, the job 31751 figure was redrawn, and `results/matplotlib-cache/`
+  is in `.gitignore`.
+
+Still open (optional):
+1. **Full-size comparison** (64,000,000 months; processes and shared memory; 1 to 32
+   workers; 5 repeats). It is the only test of the 33 s full-size gap. Estimated at
+   5–6 hours of the 64-CPU allowance; to be scheduled with the group.
+2. **Measure result handling directly:** the time for the parent to receive and copy one
+   batch (~96 KB) against receiving nothing, to explain why the saving (about 4.4 s at
+   32 workers) is larger than the transfer estimate (about 0.6 s).
+3. **Pinned comparison with more repetitions,** to test whether shared memory keeps any
+   advantage over processes once workers are pinned.
+
+## 9. Files and how to reproduce
 
 | File | Purpose |
 |---|---|
@@ -299,4 +360,7 @@ Artamendi created and edited every file, ran all checks and the cluster job, ver
 the outputs, made all commits, and reviewed and adapted the text. The changes made
 after a teammate's code review (timing the cleanup, a cleanup check that can fail) were
 also implemented with Claude's guidance. All numbers were checked against the files in
-`results/shared_memory/`.
+`results/shared_memory/`. Section 7 and the revised Section 8 were drafted with Claude from
+the saved results of jobs 38586 and 42908 and checked against their `timings.csv` files.
+At Markel's request, Claude applied the 5 December changes and made those commits on his
+computer; Markel reviewed them.

@@ -132,5 +132,5 @@ The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib 
 - Fresh-clone test of this README from another account.
 - Every member adds their own section to [AI_ACKNOWLEDGEMENT.md](docs/AI_ACKNOWLEDGEMENT.md). AI-assisted code and explanations have been used.
 - Final report and presentation.
-- Optional follow-ups: measure memory bandwidth directly (the remaining weak-scaling hypothesis); a full-size shared-memory run (SHARED_MEMORY.md, Section 7).
+- Optional follow-ups: measure memory bandwidth directly (the remaining weak-scaling hypothesis); a full-size shared-memory run (SHARED_MEMORY.md, Section 8).
 - Obtain feedback on the revised question.
