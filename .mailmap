@@ -1,0 +1,8 @@
+# Maps commit identities to the person who made them (used by git log and git shortlog).
+# pc47 is Diego Mainardi's cluster account; one of Markel's addresses had a typo ("dtudent");
+# Leo and Mia committed under their GitHub usernames.
+Diego Mainardi <dmainardi.ieu2024@student.ie.edu> <pc47@julia.scitech.lab>
+Diego Mainardi <dmainardi.ieu2024@student.ie.edu> <pc47@haskell.scitech.lab>
+Markel Artamendi <martamendi.ieu2024@student.ie.edu> <martamendi.ieu2024@dtudent.ie.edu>
+Leo Ayyashi Guillén <layyashi.ieu2024@student.ie.edu>
+Mia Marcelli <mmarcelli.ieu2024@student.ie.edu>
