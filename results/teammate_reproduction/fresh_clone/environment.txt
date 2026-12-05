@@ -1,0 +1,6 @@
+Sat Dec  5 19:53:28 CET 2026
+fortran
+1
+b0cbf51 Add pinning job 42908 to report regeneration and verify outputs
+Python 3.12.15
+numpy 2.5.4 matplotlib 3.11.2

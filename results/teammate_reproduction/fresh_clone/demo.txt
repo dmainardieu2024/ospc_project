@@ -1,0 +1,112 @@
+{
+  "model": "normal",
+  "scenarios": 1000,
+  "seed": 20261115,
+  "batch_size": 4096,
+  "settings": {
+    "days": 20,
+    "assets": 50,
+    "initial_value": 100000.0,
+    "normal_log_mean": 0.0002,
+    "crisis_log_mean": -0.005,
+    "normal_log_vol": 0.012,
+    "crisis_log_vol": 0.035,
+    "normal_correlation": 0.25,
+    "crisis_correlation": 0.8,
+    "enter_crisis_probability": 0.01,
+    "leave_crisis_probability": 0.2
+  },
+  "drawdown_99th_percentile": 0.0651986542040323,
+  "mean_drawdown_worst_one_percent": 0.07240818795346353,
+  "worst_tail_sample_count": 10,
+  "probability_drawdown_above_20_percent": 0.0,
+  "fraction_months_with_crisis_days": 0.0,
+  "path_generation_and_drawdown_seconds": 0.019919348880648613,
+  "risk_summary_seconds": 0.004127418622374535,
+  "numpy_version": "2.5.4",
+  "python_version": "3.12.15",
+  "date_utc": "2026-12-05T18:54:08.752354+00:00",
+  "node": "fortran",
+  "slurm_job_id": "42991",
+  "slurm_cpus_per_task": "2",
+  "node_load_at_summary": [
+    9.49267578125,
+    8.2041015625,
+    16.5986328125
+  ],
+  "output_format": "binary",
+  "asset_day_updates": 1000000,
+  "hypothetical_full_asset_path_bytes": 8400000,
+  "saved_scenario_array_bytes": 20000,
+  "one_core_10_minute_compute_requirement_met": false,
+  "warning": "Synthetic assumptions, not calibrated market risk. Runtime qualifies only with a verified one-core cluster allocation.",
+  "data_writing_seconds": 0.0012379642575979233
+}
+{
+  "model": "crisis",
+  "scenarios": 1000,
+  "seed": 20261115,
+  "batch_size": 4096,
+  "settings": {
+    "days": 20,
+    "assets": 50,
+    "initial_value": 100000.0,
+    "normal_log_mean": 0.0002,
+    "crisis_log_mean": -0.005,
+    "normal_log_vol": 0.012,
+    "crisis_log_vol": 0.035,
+    "normal_correlation": 0.25,
+    "crisis_correlation": 0.8,
+    "enter_crisis_probability": 0.01,
+    "leave_crisis_probability": 0.2
+  },
+  "drawdown_99th_percentile": 0.15769677619211744,
+  "mean_drawdown_worst_one_percent": 0.1858531137737463,
+  "worst_tail_sample_count": 10,
+  "probability_drawdown_above_20_percent": 0.002,
+  "fraction_months_with_crisis_days": 0.19,
+  "path_generation_and_drawdown_seconds": 0.012193036265671253,
+  "risk_summary_seconds": 0.0001229671761393547,
+  "numpy_version": "2.5.4",
+  "python_version": "3.12.15",
+  "date_utc": "2026-12-05T18:54:08.766443+00:00",
+  "node": "fortran",
+  "slurm_job_id": "42991",
+  "slurm_cpus_per_task": "2",
+  "node_load_at_summary": [
+    9.49267578125,
+    8.2041015625,
+    16.5986328125
+  ],
+  "output_format": "binary",
+  "asset_day_updates": 1000000,
+  "hypothetical_full_asset_path_bytes": 8400000,
+  "saved_scenario_array_bytes": 20000,
+  "one_core_10_minute_compute_requirement_met": false,
+  "warning": "Synthetic assumptions, not calibrated market risk. Runtime qualifies only with a verified one-core cluster allocation.",
+  "data_writing_seconds": 0.0010994644835591316
+}
+	Command being timed: "python -m calculations.simulate --scenarios 1000 --batch-size 4096 --output results/teammate_reproduction/fresh_clone/demo"
+	User time (seconds): 0.08
+	System time (seconds): 0.01
+	Percent of CPU this job got: 88%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.11
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 41176
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 5762
+	Voluntary context switches: 351
+	Involuntary context switches: 4
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 184
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
