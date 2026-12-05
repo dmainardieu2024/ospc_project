@@ -72,3 +72,34 @@ the repository. Note that the script overwrites these three files in place.
 A second team member reproduced the correctness checks and the small financial demo from the GitHub code, in a
 different cluster account, with identical results. This does **not** yet test the full-size runs, the Slurm job
 scripts or a fresh `git clone`; those still need to be checked before the final submission.
+
+## Fresh-clone test (5 December 2026)
+
+**Who:** Mia Marcelli, cluster account pc75
+**Where:** node fortran, JupyterLab session (Slurm job 42991, 2 CPUs allocated; `nproc` reported 1)
+**Source:** fresh `git clone` of the repository into a new folder, commit `b0cbf51`
+**Environment:** Python 3.12.15, NumPy 2.5.4, Matplotlib 3.11.2
+**Outputs:** [results/teammate_reproduction/fresh_clone](../results/teammate_reproduction/fresh_clone)
+
+I followed every command under "Run a small example" in the README, unchanged (only redirecting each output to a file).
+
+| Step | Result |
+|---|---|
+| `calculations.checks.check` | PASS, exit 0 |
+| `calculations.checks.check_parallel` | PASS, 8 of 8, byte-identical to the sequential baseline, exit 0 |
+| `calculations.simulate` demo (1,000 months, seed 20261115) | PASS, exit 0; all statistics identical to the 16 November reproduction |
+| Total time | about 40 seconds, under the 5-minute requirement |
+
+Demo results, identical to 16 November:
+
+| Statistic | Normal | Crisis |
+|---|---:|---:|
+| 99th percentile of maximum drawdown | 6.5199% | 15.7697% |
+| Mean maximum drawdown in the worst 1% | 7.2408% | 18.5853% |
+| Fraction of months with drawdown above 20% | 0% | 0.2% |
+| Fraction of months with crisis days | 0% | 19% |
+
+**README problems found:** none that stopped the pipeline. Notes:
+1. The clone did not ask for credentials from this account.
+2. `check.py` still ends with "Still required: analytical normal-return benchmark and parallel equivalence tests", although both are now complete (the README already warns about this message).
+3. The `.npy` arrays written by the demo were not committed, as the README says.
