@@ -1,0 +1,30 @@
+JobId=43128 JobName=crash-final-scale
+   UserId=pc47(1000294) GroupId=Domain Users(1000000) MCS_label=N/A
+   Priority=8475 Nice=0 Account=pc2026 QOS=student
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:01 TimeLimit=08:00:00 TimeMin=N/A
+   SubmitTime=2026-12-06T09:53:32 EligibleTime=2026-12-06T09:53:32
+   AccrueTime=2026-12-06T09:53:32
+   StartTime=2026-12-06T09:54:29 EndTime=2026-12-06T17:54:29 Deadline=N/A
+   PreemptEligibleTime=2026-12-06T10:09:29 PreemptTime=None
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-06T09:54:29 Scheduler=Backfill
+   Partition=cpu AllocNode:Sid=10.205.10.23:1348671
+   ReqNodeList=haskell ExcNodeList=(null)
+   NodeList=haskell
+   BatchHost=haskell
+   NumNodes=1 NumCPUs=64 NumTasks=1 CPUs/Task=64 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=64,mem=16G,node=1,billing=64
+   AllocTRES=cpu=64,mem=16G,node=1,billing=64
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=64 MinMemoryNode=16G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=YES Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/pc47/ospc_project/calculations/jobs/final_strong_scaling.slurm
+   WorkDir=/home/pc47/ospc_project
+   StdErr=/home/pc47/ospc_project/final-scaling-43128.out
+   StdIn=/dev/null
+   StdOut=/home/pc47/ospc_project/final-scaling-43128.out
+   TresPerTask=cpu=64
+   
+
