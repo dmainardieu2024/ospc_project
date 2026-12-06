@@ -222,3 +222,5 @@ results/**/*.npy
 __pycache__/
 .venv/
 results/matplotlib-cache/
+# Output of python -m calculations.regenerate_report (rebuildable; copies all evidence)
+/report_generated*/
