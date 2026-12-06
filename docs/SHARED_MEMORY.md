@@ -1,3 +1,7 @@
+# Shared memory: `multiprocessing.shared_memory` as the additional technique
+
+Markel Artamendi — 17 November 2026 (job 31751); updated 5 December 2026 with evidence from Diego Alfaro's jobs 38586 and 42908. All on haskell.
+
 ## 1. Question
 
 In his feedback on our original proposal, the professor asked us to use
@@ -318,7 +322,10 @@ Done since job 31751:
 Still open (optional):
 1. **Full-size comparison** (64,000,000 months; processes and shared memory; 1 to 32
    workers; 5 repeats). It is the only test of the 33 s full-size gap. Estimated at
-   5–6 hours of the 64-CPU allowance; to be scheduled with the group.
+   5–6 hours of the 64-CPU allowance; to be scheduled with the group. It must run on
+   haskell (`shared_scaling.slurm` already sets `--nodelist=haskell`) to be comparable
+   with job 31751, the weak-scaling and pinning jobs and the 33 s gap; the single-allocation
+   strong-scaling rerun (job 42887) ran on fortran and cannot serve as that comparison.
 2. **Measure result handling directly:** the time for the parent to receive and copy one
    batch (~96 KB) against receiving nothing, to explain why the saving (about 4.4 s at
    32 workers) is larger than the transfer estimate (about 0.6 s).
