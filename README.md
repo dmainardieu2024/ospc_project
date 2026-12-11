@@ -9,20 +9,21 @@
 | [docs/](docs/) | Meeting guide, task status, validation/reproduction reports and project history. |
 | [archive/](archive/) | Earlier preparation, preliminary experiment and recovery tools. |
 
-**Main graph:** [results/strong_scaling/figures/strong_scaling.png](results/strong_scaling/figures/strong_scaling.png).
+**Main graph:** [final haskell strong scaling, job 43128](results/final_strong_scaling/job-43128/figures/strong_scaling.png).
+**Complete measurements:** [job 43128](results/final_strong_scaling/job-43128/).
 **Migration/provenance:** [docs/REPOSITORY_MAP.md](docs/REPOSITORY_MAP.md).
 Future Slurm jobs must be submitted from the repository root, for example `sbatch calculations/jobs/full_scaling.slurm`. New runs use job-ID subfolders within their purpose folder. Read saved historical commands in older reports alongside the migration map.
 
 
-**Status: 5 December 2026.** The experiments under Completed work are finished; the single-allocation strong-scaling rerun is still running (see Main performance result). The 17 November progress review is in the [meeting guide](docs/PROGRESS_REVIEW.md).
+**Status: 11 December 2026.** The final single-allocation haskell run is complete and uploaded. Its 70 correct measurements are the main strong-scaling evidence. Final report regeneration/Amdahl integration, memory-bandwidth evidence and submission preparation remain. The [meeting guide](docs/PROGRESS_REVIEW.md) is the historical 17 November progress review.
 
 ## The question
 
 We simulate EUR 100,000 initially split equally across 50 fictional stocks and held for 20 trading days. For each possible month, we calculate maximum drawdown: the largest percentage fall from an earlier portfolio high. A portfolio rising from EUR 100,000 to EUR 110,000 and then falling to EUR 77,000 has a 30% drawdown, whatever its final value.
 
-We examine the 99th-percentile drawdown threshold, the average of the largest 1% of drawdowns, and the frequency of drawdowns above 20%. The intended financial comparison is between constant normal conditions and a model that can enter persistent crisis conditions with higher volatility, stronger correlations and more negative mean log returns. Inputs are illustrative assumptions, not historical calibration or real crash forecasts.
+We examine the 99th-percentile drawdown threshold, the average of the largest 1% of drawdowns, and the frequency of drawdowns above 20%. The financial comparison is between constant normal conditions and a model that can enter persistent crisis conditions with higher volatility, stronger correlations and more negative mean log returns. Inputs are illustrative assumptions, not historical calibration or real crash forecasts.
 
-The original one-day normal VaR problem has an analytical answer. Monthly maximum drawdown depends on the daily path. We retained the simple one-day arithmetic-normal model as a separate known-answer test; [that validation is completed](docs/NORMAL_VALIDATION.md). Specific professor feedback on the revised drawdown question is still needed.
+The original one-day normal VaR problem has an analytical answer. Monthly maximum drawdown depends on the daily path. We retained the simple one-day arithmetic-normal model as a separate known-answer test; [that validation is completed](docs/NORMAL_VALIDATION.md). The one-day reference validates that separate known-answer case; it is not an analytical solution of monthly maximum drawdown.
 
 ## Completed work
 
@@ -30,44 +31,56 @@ The original one-day normal VaR problem has an analytical answer. Monthly maximu
 |---|---|
 | Small correctness checks | Hand-calculated paths, controlled cases and output checks; see [reproduction outputs](results/teammate_reproduction). |
 | Parallel equivalence | Both models match sequential outputs in small thread/process checks. Every timed full-size crisis result also matched its reference. |
-| Independent reproduction — Mia | [REPRODUCTION.md](docs/REPRODUCTION.md): checks, small demo and preliminary graph rebuilt in another account from a GitHub ZIP. |
+| Independent reproduction — Mia | [REPRODUCTION.md](docs/REPRODUCTION.md): earlier ZIP checks and a fresh-clone test of commit b0cbf51 on 5 December; the small pipeline passed in about 40 seconds. Final updated-pipeline verification remains. |
 | Analytical normal reference — Leo | [NORMAL_VALIDATION.md](docs/NORMAL_VALIDATION.md): three seeds, one million scenarios each; all VaR/ES comparisons within the stated 1% tolerance. This is not an analytical validation of monthly drawdown. |
 | One-CPU qualification | [Job 30375](results/one_cpu_baseline): 64 million months, 799.94 s computation on one pinned logical CPU, peak RSS about 1.77 GiB. |
-| Full-size strong scaling | [Results](results/strong_scaling): 65 validated measurements; 13 configurations, five repetitions each. Completed across jobs 30691 and 31181. |
-| Shared memory (additional technique) — Markel | [SHARED_MEMORY.md](docs/SHARED_MEMORY.md): `multiprocessing.shared_memory` as a third execution method; scaling job 31751 at 2,097,152 months, all outputs identical to the sequential baseline. |
-| Profiling and Amdahl's law — Diego A | [PROFILING.md](docs/PROFILING.md): cProfile, `/usr/bin/time` and `strace` (jobs 38554 and 38560). Profiled serial fraction 0.33% (excluding one-time imports); system calls 0.21% of computation. Amdahl's law with that fraction predicts 29.1x at 32 threads against 10.6x measured, so the loss is not a serial section. |
+| Final full-size strong scaling — Diego M | [Job 43128](results/final_strong_scaling/job-43128/): 70 correct measurements, 14 configurations, five repetitions, one uninterrupted allocation on haskell; 32 shared-memory workers reached 12.63x speedup. |
+| Shared memory (additional technique) — Markel | [SHARED_MEMORY.md](docs/SHARED_MEMORY.md): implementation, correctness and earlier comparisons. Final job 43128 also compares it at full size with 8, 16 and 32 workers. |
+| Profiling and Amdahl's law — Diego A | [PROFILING.md](docs/PROFILING.md): cProfile, `/usr/bin/time` and `strace` (jobs 38554 and 38560). Profiled serial fraction about 0.33% excluding one-time imports. Existing saved Amdahl estimates use the earlier run and must be rebuilt for job 43128. |
 | Normal vs crisis, full size — Diego A | [FINANCIAL_RESULTS.md](docs/FINANCIAL_RESULTS.md): 64 million months per model (jobs 38558 and 30375). 99th-percentile drawdown 6.50% vs 15.40%; average of the worst 1% 7.26% vs 19.19%. |
 | Weak scaling and pinning — Diego A | [WEAK_SCALING.md](docs/WEAK_SCALING.md): jobs 38586 and 42908. Efficiency 0.95 or above up to 8 workers, 0.30–0.35 at 32. One worker per physical core makes threads and processes 21–26% faster at 32 workers, but most of the loss remains. |
 | Sampling variation — Leo | [SAMPLING_VARIATION.md](docs/SAMPLING_VARIATION.md): five seeds of 262,144 months (job 32103); the 99th-percentile drawdown varied by 0.05 (normal) and 0.14 (crisis) percentage points. |
 | Parameter sensitivity — Leo | [PARAMETER_SENSITIVITY.md](docs/PARAMETER_SENSITIVITY.md): ±20% changes to three crisis settings (job 32422); crisis volatility moved the 99th-percentile drawdown most (13.34–17.42% around 15.40%). |
-| Report regeneration — Leo | [REPORT_REGENERATION.md](docs/REPORT_REGENERATION.md) and [CLUSTER_REGENERATION.md](docs/CLUSTER_REGENERATION.md): one command rebuilds the report tables and figures from saved evidence; verified on the cluster. |
+| Report regeneration — Leo | [REPORT_REGENERATION.md](docs/REPORT_REGENERATION.md): existing recipe covers earlier experiments and pinning. Job 43128 and any completed bandwidth result still need explicit integration. The earlier cluster check does not verify this future final recipe. |
 
 ## Main performance result
 
-The same **64 million possible months, 50 stocks and 20 days** are calculated sequentially, with threads, and with processes. Pool worker counts are 1, 2, 4, 8, 16 and 32. This is **strong scaling**: fixed total work, increasing workers. The graph uses the **crisis model only**; blue/orange distinguish execution methods, not financial models.
+The final result is [job 43128](results/final_strong_scaling/job-43128/), completed on haskell on 6 December in **one uninterrupted allocation** (4:45:07, Slurm COMPLETED, exit 0:0, no restarts). It replaces the resumed experiment as the main strong-scaling result.
 
-| Configuration | Median seconds | Speedup vs sequential |
-|---|---:|---:|
-| Sequential | 810.94 | 1.00x |
-| 8 threads | 104.47 | 7.76x |
-| **16 threads** | **67.34** | **12.04x** |
-| 32 threads | 76.55 | 10.59x |
-| 16 processes | 99.97 | 8.11x |
-| 32 processes | 87.16 | 9.30x |
+The same **64 million possible months, 50 stocks and 20 days** are calculated in every configuration. The crisis-switching model, batch size 4,096 and seed 20261115 are fixed. Threads use 1, 2, 4, 8, 16, 32 and 64 workers; processes and shared memory use 8, 16 and 32. Fourteen configurations are repeated five times in shuffled order: **70 correct timing measurements**, plus an untimed full sequential reference.
 
-![Full-size strong scaling: runtime and speedup](results/strong_scaling/figures/strong_scaling.png)
+Selected configurations are below; the [complete table](results/final_strong_scaling/job-43128/measurements/scaling_summary.csv) includes all 14. Speedup and efficiency use this job's own sequential median.
 
-Each point is the median of five runs; runtime bars show min–max. The fastest tested configuration was 16 threads. At full size, threads became slower from 16 to 32 workers; processes continued improving. Profiling, weak scaling and the pinning test (table above) show that the loss is not a serial section and not pool start-up, and is only partly due to workers sharing a core; a resource shared by all cores, such as memory bandwidth, is the remaining hypothesis and has not been measured directly.
+| Method | Workers | Median seconds | Min–max seconds | Speedup | Efficiency |
+|---|---:|---:|---:|---:|---:|
+| Sequential | 1 | 792.93 | 791.34–855.14 | 1.00x | 100.0% |
+| Threads | 8 | 111.04 | 102.81–117.51 | 7.14x | 89.3% |
+| Threads | 16 | 81.94 | 65.65–98.00 | 9.68x | 60.5% |
+| Threads | 32 | 95.68 | 75.81–103.16 | 8.29x | 25.9% |
+| Threads | 64 | 142.01 | 104.98–164.70 | 5.58x | 8.7% |
+| Processes | 16 | 130.21 | 87.75–145.47 | 6.09x | 38.1% |
+| Processes | 32 | 87.56 | 83.27–102.45 | 9.06x | 28.3% |
+| Shared memory | 16 | 74.70 | 65.05–100.26 | 10.61x | 66.3% |
+| Shared memory | 32 | 62.78 | 60.31–77.58 | 12.63x | 39.5% |
 
-**Measurement limitation:** Slurm preempted job 30691 after 25 measurements. Job 31181 completed the remaining 40 on the same node, haskell, in another allocation. The original measurements, new job IDs and both affinity lists are preserved. This is a completed resumed experiment, not an uninterrupted single-allocation experiment. A clean single-allocation rerun (job 42887, Diego Mainardi) was started on 5 December on node fortran; its results will be added here when it finishes.
+![Final single-allocation strong scaling on haskell](results/final_strong_scaling/job-43128/figures/strong_scaling.png)
 
-Fixed batches of 4,096 use SeedSequence.spawn streams assigned to batch IDs. All 65 full-size output digests match. Timings include allocation, seeds, pool lifecycle, simulation and gathering; validation, financial summaries and disk output are excluded. BLAS/OpenMP thread limits are 1. Five timing repetitions reuse the same scenarios and measure runtime variation, not financial sampling uncertainty. There are 65 timed calculations plus reference checks, which explains the several-hour experiment duration.
+**The fastest tested configuration was shared memory with 32 workers:** 62.78 seconds versus 792.93 seconds sequentially, a 12.63x speedup. At 32 workers, plain processes took 87.56 seconds. The thread median improved through 16 workers, then rose at 32 and 64. The 64-thread point uses hardware threads on the allocation's 32 physical cores; it is not a 64-physical-core experiment. Workers were unpinned; the separate pinning test controls placement.
+
+Runtime bars show the minimum and maximum of five runs. Spreads are substantial for some configurations, including processes at 8 workers and threads at 64; all observations are retained. The CSV records node load for each run, but load alone does not establish a cause. Comparisons among methods should use results within this job; earlier allocations had different CPU placement and node conditions.
+
+Fixed batch IDs receive reproducible SeedSequence.spawn streams. All 70 result digests match the sequential reference and the independently recorded full-size baseline digest. Timings include output allocation, seeds, pool startup/shutdown, simulation and gathering, including shared-memory cleanup. Validation, financial summaries and disk output are excluded; numerical-library thread counts are 1. These five repetitions measure runtime variation, not financial sampling uncertainty.
+
+**Interpretation and integration:** profiling, weak scaling and pinning are completed, but their existing write-ups and the saved Amdahl table use earlier strong-scaling measurements. Leo's regeneration recipe still needs to select job 43128 and rebuild the final Amdahl comparison. The memory-bandwidth test is prepared; no completed evidence for it is currently uploaded. A bottleneck explanation remains conditional on those diagnostic measurements, not on this graph alone.
+
+The old [resumed experiment](results/strong_scaling/) remains historical evidence. Its 810.94-second baseline and 12.04x best thread speedup describe that earlier experiment, not this final run. The separate fortran attempt, job 42887, completed but its results have not been uploaded; it must not be mixed into this haskell comparison.
 
 ## Where the results are
 
 | Folder | Purpose |
 |---|---|
-| [full-scaling-30691](results/strong_scaling) | **Main full-size performance result:** raw timings, metadata, summary, PNG/PDF and the pre-resumption backup. The original folder name was retained when job 31181 continued it. |
+| [final_strong_scaling/job-43128](results/final_strong_scaling/job-43128/) | **Main final result:** 70 measurements and graphs from one haskell allocation. |
+| [strong_scaling](results/strong_scaling) | Historical full-size run resumed across jobs 30691 and 31181; preserve its measurements and allocation caveats. |
 | [full-baseline-30375](results/one_cpu_baseline) | One-CPU runtime/memory evidence and full-size crisis financial summary. |
 | [scaling-30338](archive/preliminary_scaling) | Preliminary 2,097,152-month experiment, retained as earlier evidence. |
 | [normal-validation-30985](results/mathematical_check) | Separate mathematical reference test and cluster evidence. |
@@ -79,11 +92,13 @@ Fixed batches of 4,096 use SeedSequence.spawn streams assigned to batch IDs. All
 | [sampling_variation](results/sampling_variation), [parameter_sensitivity](results/parameter_sensitivity) | Seed spread and parameter sensitivity. |
 | [report_regeneration](results/report_regeneration) | Evidence that the report assets rebuild on the cluster. |
 
-In the main experiment folder, timings.csv holds all 65 measurements; scaling_summary.csv holds the 13 summaries; metadata.json records settings and allocations. To redraw the graph without simulating again:
+In the final experiment folder, `measurements/timings.csv` holds 70 measurements; `scaling_summary.csv` holds 14 summaries; `run_details/metadata.json` records settings, hashes and the allocation. To redraw without simulating again:
 
 ~~~bash
-python -m calculations.plot_scaling results/strong_scaling
+python -m calculations.plot_final_scaling results/final_strong_scaling/job-43128
 ~~~
+
+The older plotter and `results/strong_scaling` still reproduce the historical resumed experiment. The saved `results/amdahl` currently belongs to that earlier analysis.
 
 ## Code and tools
 
@@ -91,7 +106,9 @@ python -m calculations.plot_scaling results/strong_scaling
 |---|---|
 | simulate.py / parallel.py | Financial calculation; sequential and thread/process execution. |
 | check.py / check_parallel.py / validate_normal.py | Controlled correctness, equivalence and known-answer checks. |
-| benchmark.py / plot_scaling.py | Repeated timings and graphs from saved measurements. |
+| benchmark.py / plot_scaling.py | Earlier repeated timings and graphs. |
+| final_strong_scaling.py / plot_final_scaling.py / final_strong_scaling.slurm | Final one-allocation experiment, method-specific worker counts and hardware-thread point. |
+| bandwidth.py / bandwidth.slurm / plot_bandwidth.py | Prepared pinned memory-traffic test and small-array control; completed cluster results not yet uploaded. |
 | full_baseline.py and .slurm files | Baseline verification and cluster job instructions. |
 | resume_scaling.py / resume_scaling.slurm | Recovery of missing measurements after preemption. |
 | parallel_shm.py / shared_scaling.slurm | Shared-memory execution method and its scaling job. |
@@ -107,7 +124,7 @@ See [PROJECT_LOG.md](docs/PROJECT_LOG.md) for history and [TEAM_TASKS.md](docs/T
 
 ## Run a small example
 
-Accept the private repository invitation and use your own cluster account. With Git authentication configured:
+Use your own cluster account. The repository is public; write access requires collaboration permissions. From a fresh directory:
 
 ~~~bash
 cd ~
@@ -119,18 +136,22 @@ export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 python -m calculations.checks.check
 python -m calculations.checks.check_parallel
+python -m calculations.checks.check_shared
+python -m calculations.checks.check_final_scaling
 python -m calculations.simulate --scenarios 1000 --batch-size 4096 --output results/my-demo
 ~~~
 
 For an existing clone, save/commit local work and integrate upstream changes before running updated code. A GitHub ZIP is an alternative snapshot; extract it with unzip in the terminal. Double-clicking a ZIP as text in JupyterLab can produce a harmless UTF-8 error. Use a fresh output folder to preserve earlier results. Never share credentials or tokens.
 
-The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib is needed for plots. Record actual versions. The full environment is not yet pinned or verified by a fresh-clone test. Large .npy scenario arrays are excluded from Git. Push small evidence files so teammates can access them; another cluster account cannot automatically see your home folder. The old final message in check.py predates the completed parallel and analytical checks; consult the dedicated checks and reports for their current status.
+The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib is needed for plots. Record actual versions. Mia verified the earlier README small pipeline from a fresh clone of commit b0cbf51. The environment is not fully pinned, and the final revised README and regeneration recipe still need a fresh-clone cluster check. The expanded small example above includes the shared-memory and final-run checks; its total runtime must be recorded before claiming the updated pipeline meets the under-five-minute requirement. Large .npy scenario arrays are excluded from Git. Push small evidence files so teammates can access them; another cluster account cannot automatically see your home folder. The old final message in check.py predates the completed parallel and analytical checks; consult the dedicated checks and reports for their current status.
 
 ## Remaining work
 
-- Finish the single-allocation strong-scaling rerun (job 42887) and add its results.
-- Fresh-clone test of this README from another account.
-- Every member adds their own section to [AI_ACKNOWLEDGEMENT.md](docs/AI_ACKNOWLEDGEMENT.md). AI-assisted code and explanations have been used.
-- Final report and presentation.
-- Optional follow-ups: measure memory bandwidth directly (the remaining weak-scaling hypothesis); a full-size shared-memory run (SHARED_MEMORY.md, Section 8).
-- Obtain feedback on the revised question.
+- Integrate job 43128 into report regeneration and recompute the final Amdahl comparison; use the final plotter because the methods have different worker grids.
+- Confirm whether the prepared memory-bandwidth job has run privately; upload completed evidence and interpretation, or run it once after review and coordination. Do not duplicate a teammate's active job.
+- Reconcile older performance write-ups with the selected final evidence, retaining historical experiments as historical evidence.
+- Review all five AI-acknowledgement sections against actual assistance and the syllabus format; Diego M's section is included as a draft for his review.
+- Finish the final PDF report and presentation, including resource cost, practical value, limitations and group reflection.
+- Verify the final README, small configuration and selected report-regeneration workflow from a fresh clone on the cluster and save the outputs. Earlier checks retain their original scope.
+
+No additional strong-scaling simulation is needed merely to finish the rerun or to obtain a full-size shared-memory comparison at the selected worker counts. A separately proposed result-transfer microbenchmark is optional; pool-startup overhead was already measured in weak scaling.

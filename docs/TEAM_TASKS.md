@@ -1,5 +1,21 @@
 # Work packages and status — 17 November progress review
 
+## Current integration status — 11 December 2026
+
+The package assignments and progress-review numbers below are historical records from November. Use this note and the root README for current status.
+
+| Work | Current evidence | Next action |
+|---|---|---|
+| Diego M: final strong scaling | [Job 43128](../results/final_strong_scaling/job-43128/), haskell, one allocation, 70 correct measurements; best tested median 62.78 s at 32 shared-memory workers, 12.63x. | Final documentation integration and review of his AI acknowledgement; no further strong-scaling rerun needed. |
+| Alfaro: profiling, financial comparison, weak scaling and pinning | Completed write-ups and jobs 38554/38558/38560/38586/42908. | Align final interpretation with job 43128; preserve historical analyses as historical. |
+| Markel: shared memory | Implementation/checks, preliminary run and weak-scaling/pinning evidence completed; full-size selected comparisons now in job 43128. | Incorporate the final result into the teaching section. Pool-startup timing is already measured; a separate overhead.py is not required merely for that criterion. |
+| Leo: report regeneration | Earlier experiments and pinning are covered. | Integrate job 43128, recompute its Amdahl comparison, incorporate any completed bandwidth result and rerun checks. |
+| Mia: reproduction and new bandwidth setup | December 5 fresh-clone small pipeline passed; bandwidth scripts committed December 7. | Confirm any private bandwidth job status before submitting a duplicate; upload completed evidence/interpretation and verify the final pipeline from a fresh clone. |
+| Everyone | Core experiments are largely complete. | Final report, slides, acknowledgement-format check and rehearsal. |
+
+No completed memory-bandwidth evidence is currently uploaded. Do not infer from that alone that no teammate has run it. Missing final report/slides in this repository does not establish whether drafts exist elsewhere.
+
+
 ## Current status — 17 November 2026
 
 Use this table for current assignments. Detailed package procedures below are retained for reproduction and follow-up; completed packages do not need to be recreated.

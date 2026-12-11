@@ -4,7 +4,8 @@ Each folder holds the saved evidence of one experiment; the linked document expl
 
 | Folder | Question | Write-up |
 |---|---|---|
-| [strong_scaling](strong_scaling/) | How much faster is the full-size calculation with more workers? Main performance result (jobs 30691 and 31181). | [README](../README.md) |
+| [final_strong_scaling/job-43128](final_strong_scaling/job-43128/) | **Main final performance result:** 64 million months, 70 correct measurements, one haskell allocation. | [FINAL_STRONG_SCALING.md](../docs/FINAL_STRONG_SCALING.md) |
+| [strong_scaling](strong_scaling/) | Historical full-size experiment resumed across jobs 30691 and 31181. | [README](strong_scaling/README.md) |
 | [one_cpu_baseline](one_cpu_baseline/) | Does one CPU take over ten minutes? How much memory? Also the full-size crisis-model risk summary (job 30375). | [README](one_cpu_baseline/README.md) |
 | [mathematical_check](mathematical_check/) | Does a simple known-answer model give the expected result? (job 30985) | [NORMAL_VALIDATION.md](../docs/NORMAL_VALIDATION.md) |
 | [teammate_reproduction](teammate_reproduction/) | Can another teammate run the shared work? | [REPRODUCTION.md](../docs/REPRODUCTION.md) |
@@ -19,4 +20,6 @@ Each folder holds the saved evidence of one experiment; the linked document expl
 | [parameter_sensitivity](parameter_sensitivity/) | How much do they change when a crisis setting moves by ±20%? (job 32422) | [PARAMETER_SENSITIVITY.md](../docs/PARAMETER_SENSITIVITY.md) |
 | [report_regeneration](report_regeneration/) | Do the report tables and figures rebuild from the saved evidence on the cluster? | [CLUSTER_REGENERATION.md](../docs/CLUSTER_REGENERATION.md) |
 
-Earlier 2.1-million-month scaling is preserved in [archive](../archive/preliminary_scaling/). The single-allocation strong-scaling rerun (job 42887) is still running and will get its own folder.
+Earlier 2.1-million-month scaling is preserved in [archive](../archive/preliminary_scaling/). Job 43128 is complete and is the selected final haskell result. The separate fortran run, job 42887, completed but is not uploaded here.
+
+The saved Amdahl table and regeneration evidence still concern earlier experiment selections; integrating job 43128 remains pending. Memory-bandwidth scripts are prepared, but no completed `results/memory_bandwidth` evidence is uploaded. A missing upload does not prove a job has not run privately.

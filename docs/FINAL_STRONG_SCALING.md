@@ -2,6 +2,34 @@
 
 This is Diego Mainardi's final strong-scaling contribution. It does not change the simulation, existing benchmark, existing plotter or historical measurements.
 
+## Completed final result — job 43128
+
+**Status:** completed on haskell on 6 December 2026, in one allocation (4:45:07; exit 0:0; restart count 0). All 70 measurements were correct. The sequential median was 792.93 seconds, meeting the 600-second criterion. This is the main final strong-scaling result; submission instructions below are retained for reproduction, not a request for another run.
+
+Evidence: [results/final_strong_scaling/job-43128](../results/final_strong_scaling/job-43128/). The [complete summary](../results/final_strong_scaling/job-43128/measurements/scaling_summary.csv) contains all 14 configurations. The fastest tested configuration was shared memory with 32 workers, median 62.78 seconds and 12.63x speedup.
+
+| Method | Workers | Median seconds | Min–max seconds | Speedup | Efficiency |
+|---|---:|---:|---:|---:|---:|
+| Sequential | 1 | 792.93 | 791.34–855.14 | 1.00x | 100.0% |
+| Threads | 8 | 111.04 | 102.81–117.51 | 7.14x | 89.3% |
+| Threads | 16 | 81.94 | 65.65–98.00 | 9.68x | 60.5% |
+| Threads | 32 | 95.68 | 75.81–103.16 | 8.29x | 25.9% |
+| Threads | 64 | 142.01 | 104.98–164.70 | 5.58x | 8.7% |
+| Processes | 16 | 130.21 | 87.75–145.47 | 6.09x | 38.1% |
+| Processes | 32 | 87.56 | 83.27–102.45 | 9.06x | 28.3% |
+| Shared memory | 16 | 74.70 | 65.05–100.26 | 10.61x | 66.3% |
+| Shared memory | 32 | 62.78 | 60.31–77.58 | 12.63x | 39.5% |
+
+The configuration medians describe this allocation. Every repetition and its node-load observations are preserved; run-to-run spread is substantial in some groups and is not removed. Differences from earlier jobs cannot by themselves identify a hardware or operating-system cause. The separate pinning and memory investigations address those questions.
+
+To redraw only this completed result:
+
+```bash
+python -m calculations.plot_final_scaling results/final_strong_scaling/job-43128
+```
+
+**Integration pending:** the root README now selects this run, but Leo's report-generation recipe and the saved Amdahl comparison still select the historical resumed experiment. Update them before claiming the final report's selected assets are all regenerated. Five recorded source-file hashes match the files at main commit 8011d3f; source metadata is retained as recorded before the later Git rebase.
+
 ## Plan
 
 Crisis model; 64,000,000 months; 50 assets; 20 days; batch 4,096; seed 20261115.
@@ -50,6 +78,6 @@ Preserve small CSV/JSON/text evidence and figures in Git; source.tar contains on
 
 ChatGPT drafted the new orchestration, plotter and job instructions from the existing repository. The financial kernels were not modified.
 Local small sequential/thread runs check the new orchestration and plot safeguards. The local execution sandbox blocks POSIX shared-memory creation; no new local shared-memory runtime success is claimed. These checks do not establish full-size performance or the actual cluster environment.
-Diego must run the interactive checks/preflight and batch experiment from his account and review the evidence.
+Diego ran the interactive checks/preflight and final batch experiment from account pc47. The completed result above includes the full-size shared-memory runs. Those cluster checks and measurements supply the execution evidence; the local development checks do not substitute for them.
 
 

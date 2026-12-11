@@ -1,5 +1,21 @@
 # Project decisions and experiment log
 
+## 11 December 2026 — integrate the completed final haskell experiment
+
+**Owner:** Diego Mainardi (pc47). The experiment itself ran on 6 December. [Job 43128](../results/final_strong_scaling/job-43128/) completed on haskell in one uninterrupted allocation: Slurm COMPLETED, exit 0:0, elapsed 4:45:07, metadata restart count 0. This supersedes older pending-rerun status entries; all older entries remain historical records.
+
+**Design and correctness:** 64,000,000 crisis-switching months, 50 assets, 20 trading days, batch 4,096, seed 20261115. Sequential; threads 1, 2, 4, 8, 16, 32, 64; processes/shared memory 8, 16, 32. Five repetitions per configuration, 70 measurements. Every digest matched the sequential reference and baseline digest recorded in metadata. The allocation contained 64 logical CPUs on 32 physical cores; workers were unpinned.
+
+**Main result:** sequential median 792.93 s; shared memory at 32 workers 62.78 s (12.63x); processes at 32 workers 87.56 s (9.06x). Thread medians at 16, 32 and 64 workers were 81.94, 95.68 and 142.01 s. The full table preserves all repetitions and min–max spread. The 64-thread point uses hardware threads, not 64 physical cores.
+
+**Earlier attempts:** job 42764 was preempted after 15:39 and is not included in this final dataset. Job 42887 completed separately on fortran; its results remain on the cluster and must not be mixed with job 43128. The older haskell run across jobs 30691/31181 remains historical evidence.
+
+**Evidence and source:** the 11 uploaded evidence files include timings, summary, PNG/PDF, source hashes, topology, resources and Slurm completion/output. The recorded source commit predates a Git rebase. On 11 December, all five source-file SHA-256 values in the run metadata were checked against main commit 8011d3f and matched exactly; the code snapshot is therefore identifiable without changing the historical metadata.
+
+**This integration:** update the main README/result guide, add completion/results to FINAL_STRONG_SCALING.md, distinguish current evidence from historical task notes and draft Diego's AI acknowledgement. The 70 raw timings and every numerical saved result remain unchanged. The summary values used here were independently recalculated from those 70 rows.
+
+**Still pending:** Leo's final-run regeneration/Amdahl integration; completed memory-bandwidth evidence (scripts committed by Mia on 7 December); final report/slides and updated fresh-clone verification. This documentation change does not claim those tasks are completed.
+
 ## 17 November 2026 — shared-memory implementation and preliminary comparison
 
 This entry supersedes "multiprocessing.shared_memory" in the further-work list of the entry below. Full write-up: [SHARED_MEMORY.md](SHARED_MEMORY.md).

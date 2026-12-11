@@ -1,5 +1,8 @@
 # Shared memory: `multiprocessing.shared_memory` as the additional technique
 
+**11 December integration note — final full-size comparison now available.** Diego Mainardi's [job 43128](../results/final_strong_scaling/job-43128/) completed on haskell in one uninterrupted allocation, with 64 million months, five repetitions and correct outputs for shared memory/processes at 8, 16 and 32 workers. At 32 workers the medians were 62.78 s shared memory and 87.56 s plain processes (threads: 95.68 s). These values belong to the same final job. The earlier experiments and their interpretations below remain historical; the final comparison does not require another full-size run merely because this document previously listed it as missing. Markel's final teaching interpretation and Leo's report regeneration still need to incorporate job 43128.
+
+
 Markel Artamendi — 17 November 2026 (job 31751); updated 5 December 2026 with evidence from Diego Alfaro's jobs 38586 and 42908. All on haskell.
 
 ## 1. Question
@@ -320,12 +323,7 @@ Done since job 31751:
   is in `.gitignore`.
 
 Still open (optional):
-1. **Full-size comparison** (64,000,000 months; processes and shared memory; 1 to 32
-   workers; 5 repeats). It is the only test of the 33 s full-size gap. Estimated at
-   5–6 hours of the 64-CPU allowance; to be scheduled with the group. It must run on
-   haskell (`shared_scaling.slurm` already sets `--nodelist=haskell`) to be comparable
-   with job 31751, the weak-scaling and pinning jobs and the 33 s gap; the single-allocation
-   strong-scaling rerun (job 42887) ran on fortran and cannot serve as that comparison.
+1. **Full-size comparison at selected worker counts: completed.** [Job 43128](../results/final_strong_scaling/job-43128/) supplies a same-allocation haskell comparison at 8, 16 and 32 workers, five repeats each, with cleanup timed. The original proposed all-count 1–32 experiment and its old 33-second gap belong to an earlier design; do not treat that historical gap as the measured saving in the new allocation. Extending the worker grid would be an optional new experiment, not a missing rerun.
 2. **Measure result handling directly:** the time for the parent to receive and copy one
    batch (~96 KB) against receiving nothing, to explain why the saving (about 4.4 s at
    32 workers) is larger than the transfer estimate (about 0.6 s).
