@@ -84,7 +84,7 @@ I rebuild median total time, min/max, phase medians and weak efficiency from the
 
 The check also validates the worker CPU records against the saved allocation and physical-core topology and requires matching result digests for every shared problem size. Missing pinned configurations, incorrect runs, duplicate pinned CPU assignments and inconsistent digests are rejected. The seven-figure expectation replaces the six-figure expectation for this updated build; earlier logs in CLUSTER_REGENERATION.md remain evidence for the original version only.
 
-The development integration check passed with all saved CSVs matching, seven figure pairs and unchanged source evidence. I ran the updated integration check successfully on my Mac on 5 December 2026: seven figure pairs, 65 pinning runs in 13 configurations, matching tables and unchanged source evidence. A cluster check of this updated version remains pending. No new pinning or scaling simulations were submitted. Diego M's one-job rerun remains a follow-up until its results are committed.
+The development integration check passed with all saved CSVs matching, seven figure pairs and unchanged source evidence. I ran the updated integration check successfully on my Mac on 5 December 2026: seven figure pairs, 65 pinning runs in 13 configurations, matching tables and unchanged source evidence. At that date, the updated cluster check and Diego M's rerun integration were pending; both are superseded by the 11 December integration and CLUSTER_FINAL_REGENERATION.md. No new pinning or scaling simulations were submitted.
 
 ## Final-result integration — 11 December 2026
 
@@ -106,3 +106,9 @@ python -m calculations.regenerate_report --output report_generated_dec11
 ```
 
 Open report_generated_dec11/INDEX.md. The main final figure is experiments/final_strong_scaling/figures/strong_scaling.png; main Amdahl is experiments/amdahl/amdahl.png; bandwidth is experiments/memory_bandwidth/figures/memory_bandwidth.png. Review the final report's selected table/figure paths against the coverage table before submission.
+
+## Final cluster verification — 11 December 2026
+
+I ran both the updated integration check and normal regeneration successfully on fortran from my own account pc17, using Python 3.12.15, NumPy 2.5.4 and Matplotlib 3.11.2. Both exit codes were 0. The updated check confirmed nine PNG/PDF figure pairs, 70 final-scaling runs in 14 configurations, 60 bandwidth runs in 12 configurations, a final Amdahl comparison including shared memory and 64 threads, matching tables and unchanged evidence. No simulations were rerun.
+
+I saved the full logs, exit codes, environment and manifest under results/report_regeneration/cluster-20261211-fortran. See CLUSTER_FINAL_REGENERATION.md for provenance, scope and limitations. The tested source archive is commit 212a74d4eb6407c6aea6eb63b709eb547bc9cc4c. The final-report asset-selection check remains separate from this successful execution check.

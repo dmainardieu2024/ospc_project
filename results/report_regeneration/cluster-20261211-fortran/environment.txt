@@ -1,0 +1,5 @@
+Date: 2026-12-11T11:25:37.078734+00:00
+Node: fortran
+Python: 3.12.15
+NumPy: 2.5.4
+Matplotlib: 3.11.2

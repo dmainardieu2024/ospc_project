@@ -15,7 +15,7 @@
 Future Slurm jobs must be submitted from the repository root, for example `sbatch calculations/jobs/full_scaling.slurm`. New runs use job-ID subfolders within their purpose folder. Read saved historical commands in older reports alongside the migration map.
 
 
-**Status: 11 December 2026.** The final single-allocation haskell run is complete and uploaded. Its 70 correct measurements are the main strong-scaling evidence. The memory-bandwidth test is complete ([MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md), job 43891). Final report regeneration/Amdahl integration is implemented; user verification of the updated recipe, final asset selection and submission preparation remain. The [meeting guide](docs/PROGRESS_REVIEW.md) is the historical 17 November progress review.
+**Status: 11 December 2026.** The final single-allocation haskell run is complete and uploaded. Its 70 correct measurements are the main strong-scaling evidence. The memory-bandwidth test is complete ([MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md), job 43891). Final report regeneration/Amdahl integration passed on my Mac and the university cluster; final report asset selection and submission preparation remain. The [meeting guide](docs/PROGRESS_REVIEW.md) is the historical 17 November progress review.
 
 ## The question
 
@@ -42,7 +42,7 @@ The original one-day normal VaR problem has an analytical answer. Monthly maximu
 | Memory bandwidth — Mia | [MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md): job 43891, 1–32 pinned processes on haskell. Triad memory traffic scales poorly (32 workers reach 3.4 times one worker); an in-cache control loses 22% at 32 workers (clock speed). Consistent with memory contention plus clock speed explaining the loss beyond 16 workers. |
 | Sampling variation — Leo | [SAMPLING_VARIATION.md](docs/SAMPLING_VARIATION.md): five seeds of 262,144 months (job 32103); the 99th-percentile drawdown varied by 0.05 (normal) and 0.14 (crisis) percentage points. |
 | Parameter sensitivity — Leo | [PARAMETER_SENSITIVITY.md](docs/PARAMETER_SENSITIVITY.md): ±20% changes to three crisis settings (job 32422); crisis volatility moved the 99th-percentile drawdown most (13.34–17.42% around 15.40%). |
-| Report regeneration — Leo | [REPORT_REGENERATION.md](docs/REPORT_REGENERATION.md): recipe covers final job 43128, bandwidth job 43891, pinning and earlier experiments. Development checks passed with nine figure pairs; my updated Mac/cluster validation is recorded separately as it is completed. The earlier cluster check retains its original scope. |
+| Report regeneration — Leo | [REPORT_REGENERATION.md](docs/REPORT_REGENERATION.md): recipe covers final job 43128, bandwidth job 43891, pinning and earlier experiments. Updated checks passed on my Mac and fortran with nine figure pairs. [Final cluster evidence](docs/CLUSTER_FINAL_REGENERATION.md) records both commands exiting 0; the earlier cluster check retains its original scope. |
 
 ## Main performance result
 
@@ -145,7 +145,7 @@ python -m calculations.simulate --scenarios 1000 --batch-size 4096 --output resu
 
 For an existing clone, save/commit local work and integrate upstream changes before running updated code. A GitHub ZIP is an alternative snapshot; extract it with unzip in the terminal. Double-clicking a ZIP as text in JupyterLab can produce a harmless UTF-8 error. Use a fresh output folder to preserve earlier results. Never share credentials or tokens.
 
-The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib is needed for plots. Record actual versions. Mia verified the earlier README small pipeline from a fresh clone of commit b0cbf51. The environment is not fully pinned, and the final revised README and regeneration recipe still need a fresh-clone cluster check. The expanded small example above includes the shared-memory and final-run checks; its total runtime must be recorded before claiming the updated pipeline meets the under-five-minute requirement. Large .npy scenario arrays are excluded from Git. Push small evidence files so teammates can access them; another cluster account cannot automatically see your home folder. The old final message in check.py predates the completed parallel and analytical checks; consult the dedicated checks and reports for their current status.
+The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib is needed for plots. Record actual versions. Mia verified the earlier README small pipeline from a fresh clone of commit b0cbf51. The environment is not fully pinned. The final regeneration recipe passed on the cluster from a fresh ZIP extraction (see CLUSTER_FINAL_REGENERATION.md); that is not a fresh-clone test of the final revised README, which remains separate. The expanded small example above includes the shared-memory and final-run checks; its total runtime must be recorded before claiming the updated pipeline meets the under-five-minute requirement. Large .npy scenario arrays are excluded from Git. Push small evidence files so teammates can access them; another cluster account cannot automatically see your home folder. The old final message in check.py predates the completed parallel and analytical checks; consult the dedicated checks and reports for their current status.
 
 ## Remaining work
 
