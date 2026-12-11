@@ -15,7 +15,7 @@
 Future Slurm jobs must be submitted from the repository root, for example `sbatch calculations/jobs/full_scaling.slurm`. New runs use job-ID subfolders within their purpose folder. Read saved historical commands in older reports alongside the migration map.
 
 
-**Status: 11 December 2026.** The final single-allocation haskell run is complete and uploaded. Its 70 correct measurements are the main strong-scaling evidence. Final report regeneration/Amdahl integration, memory-bandwidth evidence and submission preparation remain. The [meeting guide](docs/PROGRESS_REVIEW.md) is the historical 17 November progress review.
+**Status: 11 December 2026.** The final single-allocation haskell run is complete and uploaded. Its 70 correct measurements are the main strong-scaling evidence. The memory-bandwidth test is complete ([MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md), job 43891). Final report regeneration/Amdahl integration and submission preparation remain. The [meeting guide](docs/PROGRESS_REVIEW.md) is the historical 17 November progress review.
 
 ## The question
 
@@ -39,6 +39,7 @@ The original one-day normal VaR problem has an analytical answer. Monthly maximu
 | Profiling and Amdahl's law — Diego A | [PROFILING.md](docs/PROFILING.md): cProfile, `/usr/bin/time` and `strace` (jobs 38554 and 38560). Profiled serial fraction about 0.33% excluding one-time imports. Existing saved Amdahl estimates use the earlier run and must be rebuilt for job 43128. |
 | Normal vs crisis, full size — Diego A | [FINANCIAL_RESULTS.md](docs/FINANCIAL_RESULTS.md): 64 million months per model (jobs 38558 and 30375). 99th-percentile drawdown 6.50% vs 15.40%; average of the worst 1% 7.26% vs 19.19%. |
 | Weak scaling and pinning — Diego A | [WEAK_SCALING.md](docs/WEAK_SCALING.md): jobs 38586 and 42908. Efficiency 0.95 or above up to 8 workers, 0.30–0.35 at 32. One worker per physical core makes threads and processes 21–26% faster at 32 workers, but most of the loss remains. |
+| Memory bandwidth — Mia | [MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md): job 43891, 1–32 pinned processes on haskell. Triad memory traffic scales poorly (32 workers reach 3.4 times one worker); an in-cache control loses 22% at 32 workers (clock speed). Consistent with memory contention plus clock speed explaining the loss beyond 16 workers. |
 | Sampling variation — Leo | [SAMPLING_VARIATION.md](docs/SAMPLING_VARIATION.md): five seeds of 262,144 months (job 32103); the 99th-percentile drawdown varied by 0.05 (normal) and 0.14 (crisis) percentage points. |
 | Parameter sensitivity — Leo | [PARAMETER_SENSITIVITY.md](docs/PARAMETER_SENSITIVITY.md): ±20% changes to three crisis settings (job 32422); crisis volatility moved the 99th-percentile drawdown most (13.34–17.42% around 15.40%). |
 | Report regeneration — Leo | [REPORT_REGENERATION.md](docs/REPORT_REGENERATION.md): existing recipe covers earlier experiments and pinning. Job 43128 and any completed bandwidth result still need explicit integration. The earlier cluster check does not verify this future final recipe. |
@@ -71,7 +72,7 @@ Runtime bars show the minimum and maximum of five runs. Spreads are substantial 
 
 Fixed batch IDs receive reproducible SeedSequence.spawn streams. All 70 result digests match the sequential reference and the independently recorded full-size baseline digest. Timings include output allocation, seeds, pool startup/shutdown, simulation and gathering, including shared-memory cleanup. Validation, financial summaries and disk output are excluded; numerical-library thread counts are 1. These five repetitions measure runtime variation, not financial sampling uncertainty.
 
-**Interpretation and integration:** profiling, weak scaling and pinning are completed, but their existing write-ups and the saved Amdahl table use earlier strong-scaling measurements. Leo's regeneration recipe still needs to select job 43128 and rebuild the final Amdahl comparison. The memory-bandwidth test is prepared; no completed evidence for it is currently uploaded. A bottleneck explanation remains conditional on those diagnostic measurements, not on this graph alone.
+**Interpretation and integration:** profiling, weak scaling and pinning are completed, but their existing write-ups and the saved Amdahl table use earlier strong-scaling measurements. Leo's regeneration recipe still needs to select job 43128 and rebuild the final Amdahl comparison. The memory-bandwidth test is complete ([MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md), job 43891): memory traffic scales poorly on haskell and an in-cache control loses 22% at 32 workers, so clock speed explains part of the loss and memory contention is consistent with the rest; this is evidence, not proof, of the cause.
 
 The old [resumed experiment](results/strong_scaling/) remains historical evidence. Its 810.94-second baseline and 12.04x best thread speedup describe that earlier experiment, not this final run. The separate fortran attempt, job 42887, completed but its results have not been uploaded; it must not be mixed into this haskell comparison.
 
@@ -89,6 +90,7 @@ The old [resumed experiment](results/strong_scaling/) remains historical evidenc
 | [profiling](results/profiling), [characterization](results/characterization), [amdahl](results/amdahl) | Profile, system-call count and Amdahl estimates. |
 | [financial_comparison](results/financial_comparison) | Full-size normal-model run and normal/crisis comparison. |
 | [weak_scaling](results/weak_scaling), [pinning](results/pinning) | Weak scaling (job 38586) and pinning test (job 42908). |
+| [memory_bandwidth/job-43891](results/memory_bandwidth/job-43891/) | Memory-bandwidth triad and in-cache control (job 43891). |
 | [sampling_variation](results/sampling_variation), [parameter_sensitivity](results/parameter_sensitivity) | Seed spread and parameter sensitivity. |
 | [report_regeneration](results/report_regeneration) | Evidence that the report assets rebuild on the cluster. |
 
@@ -108,7 +110,7 @@ The older plotter and `results/strong_scaling` still reproduce the historical re
 | check.py / check_parallel.py / validate_normal.py | Controlled correctness, equivalence and known-answer checks. |
 | benchmark.py / plot_scaling.py | Earlier repeated timings and graphs. |
 | final_strong_scaling.py / plot_final_scaling.py / final_strong_scaling.slurm | Final one-allocation experiment, method-specific worker counts and hardware-thread point. |
-| bandwidth.py / bandwidth.slurm / plot_bandwidth.py | Prepared pinned memory-traffic test and small-array control; completed cluster results not yet uploaded. |
+| bandwidth.py / bandwidth.slurm / plot_bandwidth.py | Pinned memory-traffic test and in-cache control; results in [results/memory_bandwidth/job-43891](results/memory_bandwidth/job-43891/), write-up in [MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md). |
 | full_baseline.py and .slurm files | Baseline verification and cluster job instructions. |
 | resume_scaling.py / resume_scaling.slurm | Recovery of missing measurements after preemption. |
 | parallel_shm.py / shared_scaling.slurm | Shared-memory execution method and its scaling job. |
@@ -148,7 +150,7 @@ The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib 
 ## Remaining work
 
 - Integrate job 43128 into report regeneration and recompute the final Amdahl comparison; use the final plotter because the methods have different worker grids.
-- Confirm whether the prepared memory-bandwidth job has run privately; upload completed evidence and interpretation, or run it once after review and coordination. Do not duplicate a teammate's active job.
+- Optional: rerun the memory-bandwidth test on a quieter haskell to strengthen the evidence (job 43891 ran while other users' jobs were active).
 - Reconcile older performance write-ups with the selected final evidence, retaining historical experiments as historical evidence.
 - Review all five AI-acknowledgement sections against actual assistance and the syllabus format; Diego M's section is included as a draft for his review.
 - Finish the final PDF report and presentation, including resource cost, practical value, limitations and group reflection.
