@@ -1,0 +1,5 @@
+PASS: normal, shared memory, 1 workers; byte-identical=True; 3 blocks created and removed
+PASS: normal, shared memory, 2 workers; byte-identical=True; 3 blocks created and removed
+PASS: crisis, shared memory, 1 workers; byte-identical=True; 3 blocks created and removed
+PASS: crisis, shared memory, 2 workers; byte-identical=True; 3 blocks created and removed
+All shared-memory outputs match the sequential baseline; no blocks left behind.

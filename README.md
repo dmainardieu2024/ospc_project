@@ -31,7 +31,7 @@ The original one-day normal VaR problem has an analytical answer. Monthly maximu
 |---|---|
 | Small correctness checks | Hand-calculated paths, controlled cases and output checks; see [reproduction outputs](results/teammate_reproduction). |
 | Parallel equivalence | Both models match sequential outputs in small thread/process checks. Every timed full-size crisis result also matched its reference. |
-| Independent reproduction — Mia | [REPRODUCTION.md](docs/REPRODUCTION.md): earlier ZIP checks and a fresh-clone test of commit b0cbf51 on 5 December; the small pipeline passed in about 40 seconds. Final updated-pipeline verification remains. |
+| Independent reproduction — Mia | [REPRODUCTION.md](docs/REPRODUCTION.md): earlier ZIP checks and a fresh-clone test of commit b0cbf51 on 5 December; the small pipeline passed in about 40 seconds. On 11 December, a fresh clone of commit e749c07 passed the expanded small example (including check_shared and check_final_scaling) in 24 seconds. |
 | Analytical normal reference — Leo | [NORMAL_VALIDATION.md](docs/NORMAL_VALIDATION.md): three seeds, one million scenarios each; all VaR/ES comparisons within the stated 1% tolerance. This is not an analytical validation of monthly drawdown. |
 | One-CPU qualification | [Job 30375](results/one_cpu_baseline): 64 million months, 799.94 s computation on one pinned logical CPU, peak RSS about 1.77 GiB. |
 | Final full-size strong scaling — Diego M | [Job 43128](results/final_strong_scaling/job-43128/): 70 correct measurements, 14 configurations, five repetitions, one uninterrupted allocation on haskell; 32 shared-memory workers reached 12.63x speedup. |
@@ -145,7 +145,7 @@ python -m calculations.simulate --scenarios 1000 --batch-size 4096 --output resu
 
 For an existing clone, save/commit local work and integrate upstream changes before running updated code. A GitHub ZIP is an alternative snapshot; extract it with unzip in the terminal. Double-clicking a ZIP as text in JupyterLab can produce a harmless UTF-8 error. Use a fresh output folder to preserve earlier results. Never share credentials or tokens.
 
-The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib is needed for plots. Record actual versions. Mia verified the earlier README small pipeline from a fresh clone of commit b0cbf51. The environment is not fully pinned, and the final revised README and regeneration recipe still need a fresh-clone cluster check. The expanded small example above includes the shared-memory and final-run checks; its total runtime must be recorded before claiming the updated pipeline meets the under-five-minute requirement. Large .npy scenario arrays are excluded from Git. Push small evidence files so teammates can access them; another cluster account cannot automatically see your home folder. The old final message in check.py predates the completed parallel and analytical checks; consult the dedicated checks and reports for their current status.
+The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib is needed for plots. Record actual versions. Mia verified the expanded small example above from a fresh clone of commit e749c07 on 11 December 2026 (julia, Slurm job 44694, 2 CPUs): all six steps exited 0 and the total time, including the clone, was 24 seconds ([evidence](results/teammate_reproduction/fresh_clone_2026-12-11/), [REPRODUCTION.md](docs/REPRODUCTION.md)). The environment is not fully pinned, and the report-regeneration recipe still needs a fresh-clone cluster check. Large .npy scenario arrays are excluded from Git. Push small evidence files so teammates can access them; another cluster account cannot automatically see your home folder. The old final message in check.py predates the completed parallel and analytical checks; consult the dedicated checks and reports for their current status.
 
 ## Remaining work
 
@@ -154,6 +154,6 @@ The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib 
 - Reconcile older performance write-ups with the selected final evidence, retaining historical experiments as historical evidence.
 - Review all five AI-acknowledgement sections against actual assistance and the syllabus format; Diego M's section is included as a draft for his review.
 - Finish the final PDF report and presentation, including resource cost, practical value, limitations and group reflection.
-- Verify the final README, small configuration and selected report-regeneration workflow from a fresh clone on the cluster and save the outputs. Earlier checks retain their original scope.
+- Verify the selected report-regeneration workflow from a fresh clone on the cluster and save the outputs (the small example was verified on 11 December, commit e749c07). Earlier checks retain their original scope.
 
 No additional strong-scaling simulation is needed merely to finish the rerun or to obtain a full-size shared-memory comparison at the selected worker counts. A separately proposed result-transfer microbenchmark is optional; pool-startup overhead was already measured in weak scaling.

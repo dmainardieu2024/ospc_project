@@ -1,0 +1,7 @@
+clone exit=0 seconds=2
+check exit=0 seconds=2
+check_parallel exit=0 seconds=1
+check_shared exit=0 seconds=2
+check_final_scaling exit=0 seconds=16
+demo exit=0 seconds=0
+TOTAL seconds=24
