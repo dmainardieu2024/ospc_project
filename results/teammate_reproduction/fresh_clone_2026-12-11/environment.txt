@@ -1,0 +1,8 @@
+Fri Dec 11 12:12:43 CET 2026
+julia
+commit e749c07
+Python 3.12.15
+numpy 2.5.4
+nproc 1
+SLURM_JOB_ID 44694
+SLURM_CPUS_ON_NODE 2

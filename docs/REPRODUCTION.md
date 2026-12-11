@@ -103,3 +103,21 @@ Demo results, identical to 16 November:
 1. The clone did not ask for credentials from this account.
 2. `check.py` still ends with "Still required: analytical normal-return benchmark and parallel equivalence tests", although both are now complete (the README already warns about this message).
 3. The `.npy` arrays written by the demo were not committed, as the README says.
+
+## Fresh-clone test of the expanded small example (11 December 2026)
+
+I cloned commit e749c07 into a new folder on julia (Slurm job 44694, 2 CPUs; `nproc` reported 1) and ran the README "Run a small example" commands exactly as written, with Python 3.12.15 and NumPy 2.5.4.
+
+| Step | Exit code | Seconds |
+|---|---|---|
+| git clone | 0 | 2 |
+| check | 0 | 2 |
+| check_parallel | 0 | 1 |
+| check_shared | 0 | 2 |
+| check_final_scaling | 0 | 16 |
+| demo (1000 scenarios) | 0 | 0 |
+| **Total, including the clone** | | **24** |
+
+The total is well under the five-minute requirement. The demo risk measures are identical to the 5 December fresh-clone test: normal 6.5199% / 7.2408% / 0% / 0%; crisis 15.7697% / 18.5853% / 0.2% / 19% (99th-percentile drawdown / mean of worst 1% / probability above 20% / months with crisis days). check_shared reported byte-identical results for 1 and 2 workers with no shared-memory blocks left behind; check_final_scaling reported 15 correct small runs and rejection of invalid evidence. Times are whole seconds from bash `SECONDS`. This test does not cover the report-regeneration recipe.
+
+Evidence: `results/teammate_reproduction/fresh_clone_2026-12-11/`.
