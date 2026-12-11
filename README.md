@@ -15,7 +15,7 @@
 Future Slurm jobs must be submitted from the repository root, for example `sbatch calculations/jobs/full_scaling.slurm`. New runs use job-ID subfolders within their purpose folder. Read saved historical commands in older reports alongside the migration map.
 
 
-**Status: 11 December 2026.** The final single-allocation haskell run is complete and uploaded. Its 70 correct measurements are the main strong-scaling evidence. The memory-bandwidth test is complete ([MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md), job 43891). Final report regeneration/Amdahl integration and submission preparation remain. The [meeting guide](docs/PROGRESS_REVIEW.md) is the historical 17 November progress review.
+**Status: 11 December 2026.** The final single-allocation haskell run is complete and uploaded. Its 70 correct measurements are the main strong-scaling evidence. The memory-bandwidth test is complete ([MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md), job 43891). Final report regeneration/Amdahl integration is implemented; user verification of the updated recipe, final asset selection and submission preparation remain. The [meeting guide](docs/PROGRESS_REVIEW.md) is the historical 17 November progress review.
 
 ## The question
 
@@ -36,13 +36,13 @@ The original one-day normal VaR problem has an analytical answer. Monthly maximu
 | One-CPU qualification | [Job 30375](results/one_cpu_baseline): 64 million months, 799.94 s computation on one pinned logical CPU, peak RSS about 1.77 GiB. |
 | Final full-size strong scaling — Diego M | [Job 43128](results/final_strong_scaling/job-43128/): 70 correct measurements, 14 configurations, five repetitions, one uninterrupted allocation on haskell; 32 shared-memory workers reached 12.63x speedup. |
 | Shared memory (additional technique) — Markel | [SHARED_MEMORY.md](docs/SHARED_MEMORY.md): implementation, correctness and earlier comparisons. Final job 43128 also compares it at full size with 8, 16 and 32 workers. |
-| Profiling and Amdahl's law — Diego A | [PROFILING.md](docs/PROFILING.md): cProfile, `/usr/bin/time` and `strace` (jobs 38554 and 38560). Profiled serial fraction about 0.33% excluding one-time imports. Existing saved Amdahl estimates use the earlier run and must be rebuilt for job 43128. |
+| Profiling and Amdahl's law — Diego A | [PROFILING.md](docs/PROFILING.md): cProfile, `/usr/bin/time` and `strace` (jobs 38554 and 38560). Profiled serial fraction about 0.33% excluding one-time imports. Historical estimates remain under results/amdahl; the [final Amdahl estimates](results/amdahl_final/job-43128/amdahl_estimates.csv) use job 43128 and are rebuilt by the report command. |
 | Normal vs crisis, full size — Diego A | [FINANCIAL_RESULTS.md](docs/FINANCIAL_RESULTS.md): 64 million months per model (jobs 38558 and 30375). 99th-percentile drawdown 6.50% vs 15.40%; average of the worst 1% 7.26% vs 19.19%. |
 | Weak scaling and pinning — Diego A | [WEAK_SCALING.md](docs/WEAK_SCALING.md): jobs 38586 and 42908. Efficiency 0.95 or above up to 8 workers, 0.30–0.35 at 32. One worker per physical core makes threads and processes 21–26% faster at 32 workers, but most of the loss remains. |
 | Memory bandwidth — Mia | [MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md): job 43891, 1–32 pinned processes on haskell. Triad memory traffic scales poorly (32 workers reach 3.4 times one worker); an in-cache control loses 22% at 32 workers (clock speed). Consistent with memory contention plus clock speed explaining the loss beyond 16 workers. |
 | Sampling variation — Leo | [SAMPLING_VARIATION.md](docs/SAMPLING_VARIATION.md): five seeds of 262,144 months (job 32103); the 99th-percentile drawdown varied by 0.05 (normal) and 0.14 (crisis) percentage points. |
 | Parameter sensitivity — Leo | [PARAMETER_SENSITIVITY.md](docs/PARAMETER_SENSITIVITY.md): ±20% changes to three crisis settings (job 32422); crisis volatility moved the 99th-percentile drawdown most (13.34–17.42% around 15.40%). |
-| Report regeneration — Leo | [REPORT_REGENERATION.md](docs/REPORT_REGENERATION.md): existing recipe covers earlier experiments and pinning. Job 43128 and any completed bandwidth result still need explicit integration. The earlier cluster check does not verify this future final recipe. |
+| Report regeneration — Leo | [REPORT_REGENERATION.md](docs/REPORT_REGENERATION.md): recipe covers final job 43128, bandwidth job 43891, pinning and earlier experiments. Development checks passed with nine figure pairs; my updated Mac/cluster validation is recorded separately as it is completed. The earlier cluster check retains its original scope. |
 
 ## Main performance result
 
@@ -72,7 +72,7 @@ Runtime bars show the minimum and maximum of five runs. Spreads are substantial 
 
 Fixed batch IDs receive reproducible SeedSequence.spawn streams. All 70 result digests match the sequential reference and the independently recorded full-size baseline digest. Timings include output allocation, seeds, pool startup/shutdown, simulation and gathering, including shared-memory cleanup. Validation, financial summaries and disk output are excluded; numerical-library thread counts are 1. These five repetitions measure runtime variation, not financial sampling uncertainty.
 
-**Interpretation and integration:** profiling, weak scaling and pinning are completed, but their existing write-ups and the saved Amdahl table use earlier strong-scaling measurements. Leo's regeneration recipe still needs to select job 43128 and rebuild the final Amdahl comparison. The memory-bandwidth test is complete ([MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md), job 43891): memory traffic scales poorly on haskell and an in-cache control loses 22% at 32 workers, so clock speed explains part of the loss and memory contention is consistent with the rest; this is evidence, not proof, of the cause.
+**Interpretation and integration:** profiling, weak scaling and pinning are completed, but their existing write-ups and the saved Amdahl table use earlier strong-scaling measurements. The regeneration recipe now selects job 43128 for the main strong-scaling and Amdahl outputs, preserving the resumed run as historical. See [final Amdahl estimates](results/amdahl_final/job-43128/amdahl_estimates.csv). The memory-bandwidth test is complete ([MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md), job 43891): memory traffic scales poorly on haskell and an in-cache control loses 22% at 32 workers, so clock speed explains part of the loss and memory contention is consistent with the rest; this is evidence, not proof, of the cause.
 
 The old [resumed experiment](results/strong_scaling/) remains historical evidence. Its 810.94-second baseline and 12.04x best thread speedup describe that earlier experiment, not this final run. The separate fortran attempt, job 42887, completed but its results have not been uploaded; it must not be mixed into this haskell comparison.
 
@@ -149,7 +149,7 @@ The verified cluster environment was Python 3.12.15 and NumPy 2.5.4; Matplotlib 
 
 ## Remaining work
 
-- Integrate job 43128 into report regeneration and recompute the final Amdahl comparison; use the final plotter because the methods have different worker grids.
+- Verify the updated report-regeneration command and match its outputs to the final report. Job 43128, its Amdahl comparison and bandwidth job 43891 are integrated; the final plotter handles the different method worker grids.
 - Optional: rerun the memory-bandwidth test on a quieter haskell to strengthen the evidence (job 43891 ran while other users' jobs were active).
 - Reconcile older performance write-ups with the selected final evidence, retaining historical experiments as historical evidence.
 - Review all five AI-acknowledgement sections against actual assistance and the syllabus format; Diego M's section is included as a draft for his review.

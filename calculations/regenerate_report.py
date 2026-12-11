@@ -15,17 +15,24 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RECIPE = {
-    'strong_scaling': 'results/strong_scaling',
+    'strong_scaling': 'results/strong_scaling',  # historical resumed experiment
+    'final_strong_scaling': 'results/final_strong_scaling/job-43128',
     'shared_memory': 'results/shared_memory/job-31751',
     'preliminary_scaling': 'archive/preliminary_scaling',
     'weak_scaling': 'results/weak_scaling/job-38586',
     'pinning': 'results/pinning/job-42908',
+    'memory_bandwidth': 'results/memory_bandwidth/job-43891',
 }
 
 
 def read_csv(path):
     with path.open(newline='') as f:
-        return list(csv.DictReader(f))
+        lines = list(f)
+    # lscpu --parse writes comments before its column header. Keep the saved
+    # file intact and normalise only the in-memory table representation.
+    if any(line.strip() == '# CPU,Core,Socket' for line in lines):
+        lines = ['CPU,Core,Socket\n'] + [line for line in lines if line.strip() and not line.startswith('#')]
+    return list(csv.DictReader(lines))
 
 
 def write_csv(path, rows):
@@ -55,11 +62,13 @@ def timing_groups(rows, metadata):
         raise ValueError('Unknown worker placement')
     versions = [m + ('-pinned' if p == 'pinned' else '')
                 for m in metadata['methods'] for p in placements]
-    expected = {(m, n) for m in versions for n in workers} | {('sequential', 1)}
+    expected = ({tuple(c) for c in metadata['expected_configurations']}
+                if 'expected_configurations' in metadata else
+                {(m, n) for m in versions for n in workers} | {('sequential', 1)})
     if set(groups) != expected or any(len(v) != metadata['repeats'] for v in groups.values()):
         raise ValueError('Missing configurations or repetitions')
     for key, group in groups.items():
-        if len({r['repetition'] for r in group}) != len(group):
+        if {int(r['repetition']) for r in group} != set(range(1, metadata['repeats']+1)):
             raise ValueError(f'Duplicate repetition: {key}')
     return groups
 
@@ -143,6 +152,52 @@ def plot_pinning(summary, metadata, directory):
     plt.close(fig)
 
 
+def bandwidth_summary(rows, metadata):
+    """Validate saved bandwidth evidence and recompute its descriptive summary."""
+    if metadata.get('status') != 'completed':
+        raise ValueError('Bandwidth experiment is incomplete')
+    groups = defaultdict(list)
+    expected = {(kernel, n) for kernel in metadata['kernels'] for n in metadata['workers']}
+    for r in rows:
+        kernel, n = r['kernel'], int(r['workers'])
+        if (kernel,n) not in expected or r['correct'] != 'True':
+            raise ValueError('Unexpected or incorrect bandwidth configuration')
+        if r['node'] != metadata['node'] or r['slurm_job_id'] != str(metadata['slurm_job_id']):
+            raise ValueError('Mixed bandwidth nodes or jobs')
+        for field in ['total_gb_per_s','window_seconds']:
+            if not math.isfinite(float(r[field])) or float(r[field]) <= 0:
+                raise ValueError('Bandwidth rates and durations must be finite and positive')
+        settings = metadata['kernels'][kernel]
+        if any(int(r[k]) != settings[k] for k in ['elements_per_array','iterations']):
+            raise ValueError('Bandwidth kernel settings differ')
+        cpus = [int(x) for x in r['worker_cpus'].split()]
+        sockets = [int(x) for x in r['worker_sockets'].split()]
+        if (len(cpus)!=n or len(set(cpus))!=n or set(cpus)!=set(metadata['pin_cpus'][:n])
+                or sockets!=metadata['pin_cpu_sockets'][:n]):
+            raise ValueError('Bandwidth worker placement differs')
+        # Rate counts all workers over their common elapsed window.
+        expected_rate = (n * settings['elements_per_array'] * settings['iterations']
+                         * metadata['bytes_counted_per_element_and_iteration']
+                         / float(r['window_seconds']) / 1e9)
+        if not math.isclose(float(r['total_gb_per_s']), expected_rate, rel_tol=1e-10):
+            raise ValueError('Bandwidth byte-rate calculation differs')
+        groups[(kernel,n)].append(r)
+    if set(groups) != expected or any(len(g)!=metadata['repeats'] for g in groups.values()):
+        raise ValueError('Missing bandwidth configurations or repetitions')
+    for group in groups.values():
+        if {int(r['repetition']) for r in group} != set(range(1,metadata['repeats']+1)):
+            raise ValueError('Duplicate or missing bandwidth repetition')
+    one = {k:st.median(float(r['total_gb_per_s']) for r in g) for (k,n),g in groups.items() if n==1}
+    result=[]
+    for (kernel,n), group in sorted(groups.items()):
+        values=[float(r['total_gb_per_s']) for r in group]; median=st.median(values)
+        result.append(dict(kernel=kernel,workers=n,repeats=len(group),
+            median_total_gb_per_s=median,min_total_gb_per_s=min(values),max_total_gb_per_s=max(values),
+            median_gb_per_s_per_worker=median/n,efficiency_vs_one_worker=median/(n*one[kernel]),
+            median_stream_equivalent_gb_per_s=median*metadata['stream_equivalent_factor']))
+    return result
+
+
 def markdown_table(path):
     rows = read_csv(path)
     fields = list(rows[0])
@@ -168,12 +223,18 @@ def rebuild(output):
     for label, relative in RECIPE.items():
         src = ROOT/relative
         dest = output/'experiments'/label
-        for name in ['measurements/timings.csv','run_details/metadata.json']:
+        datafile = 'bandwidth.csv' if label == 'memory_bandwidth' else 'timings.csv'
+        for name in [f'measurements/{datafile}','run_details/metadata.json']:
             target = dest/name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src/name,target)
         metadata = json.loads((dest/'run_details/metadata.json').read_text())
-        rows = read_csv(dest/'measurements/timings.csv')
+        rows = read_csv(dest/'measurements'/datafile)
+        if label == 'memory_bandwidth':
+            write_csv(dest/'measurements/bandwidth_summary.csv', bandwidth_summary(rows, metadata))
+            run_module('calculations.plot_bandwidth', dest, '--compare', output/'experiments/final_strong_scaling')
+            sources.append((label, relative))
+            continue
         groups = timing_groups(rows, metadata)
         if label in {'weak_scaling', 'pinning'}:
             for (method,n), group in groups.items():
@@ -186,15 +247,20 @@ def rebuild(output):
             else:
                 run_module('calculations.plot_weak_scaling',dest)
         else:
-            run_module('calculations.plot_scaling',dest)
+            plotter = 'calculations.plot_final_scaling' if label == 'final_strong_scaling' else 'calculations.plot_scaling'
+            run_module(plotter,dest)
         sources.append((label,relative))
     normal = ROOT/'results/financial_comparison/job-38558/measurements/normal_summary.json'
     crisis = ROOT/'results/one_cpu_baseline/measurements/crisis_summary.json'
     run_module('calculations.financial_comparison','--normal',normal,'--crisis',crisis,
                '--output',output/'experiments/financial_comparison')
     run_module('calculations.amdahl', '--profile',ROOT/'results/profiling/job-38554/run_details/baseline.pstats',
-               '--scaling',output/'experiments/strong_scaling/measurements/scaling_summary.csv',
+               '--scaling',output/'experiments/final_strong_scaling/measurements/scaling_summary.csv',
                '--output',output/'experiments/amdahl')
+    # Preserve the historical Amdahl table under its own generated label.
+    run_module('calculations.amdahl', '--profile',ROOT/'results/profiling/job-38554/run_details/baseline.pstats',
+               '--scaling',output/'experiments/strong_scaling/measurements/scaling_summary.csv',
+               '--output',output/'experiments/amdahl_historical')
     # Every committed CSV gets a readable table, including raw timings and example
     # paths. Derived experiment summaries above are rebuilt from raw timings.
     for p in inputs:
@@ -205,11 +271,14 @@ def rebuild(output):
             write_csv(output/'tables'/p.relative_to(ROOT),rows)
     # Use rebuilt derived tables in the source-shaped table catalogue as well.
     for label, relative in RECIPE.items():
-        summary_name = 'weak_scaling_summary.csv' if label in {'weak_scaling','pinning'} else 'scaling_summary.csv'
+        summary_name = ('bandwidth_summary.csv' if label == 'memory_bandwidth' else
+                        'weak_scaling_summary.csv' if label in {'weak_scaling','pinning'} else 'scaling_summary.csv')
         write_csv(output/'tables'/relative/'measurements'/summary_name,
                   read_csv(output/'experiments'/label/'measurements'/summary_name))
     for label, filename in [('financial_comparison','financial_comparison.csv'),('amdahl','amdahl_estimates.csv')]:
-        write_csv(output/'tables/results'/label/filename, read_csv(output/'experiments'/label/filename))
+        write_csv(output/'tables/results'/label/filename, read_csv(output/'experiments'/('amdahl_historical' if label=='amdahl' else label)/filename))
+    write_csv(output/'tables/results/amdahl_final/job-43128/amdahl_estimates.csv',
+              read_csv(output/'experiments/amdahl/amdahl_estimates.csv'))
     # Recalculate descriptive seed summaries rather than relying on copied summaries.
     for kind, job in [('sampling_variation','32103'),('parameter_sensitivity','32422')]:
         src = ROOT/f'results/{kind}/job-{job}/measurements/seed_estimates.csv'
@@ -259,7 +328,7 @@ def rebuild(output):
                       exclusive_seconds=v[2],cumulative_seconds=v[3]) for k,v in profile.stats.items()]
     for field in ['exclusive_seconds','cumulative_seconds']:
         write_csv(output/'tables/profiling'/f'top25_{field}.csv',sorted(functions,key=lambda r:r[field],reverse=True)[:25])
-    # Curated Amdahl figure supplements the existing five figure sets.
+    # Main Amdahl figure uses the final, single-allocation result.
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -271,11 +340,11 @@ def rebuild(output):
         ax.plot([int(r['workers']) for r in group],[float(r['measured_speedup']) for r in group],'o-',label=method, color=colors.get(method))
     group = sorted({int(r['workers']):float(r['amdahl_speedup_from_profile']) for r in rows}.items())
     ax.plot(*zip(*group),'k--',label='Amdahl: profile estimate')
-    ax.set(xlabel='Workers',ylabel='Speed-up versus sequential',title='Profile prediction and measured strong scaling')
+    ax.set(xlabel='Workers',ylabel='Speed-up versus sequential',title='Profile prediction and final strong scaling (job 43128)')
     ax.set_xscale('log',base=2)
     ax.set_xticks([n for n,_ in group],[str(n) for n,_ in group])
     ax.legend(); ax.grid(alpha=.2)
-    fig.text(.5,.015,'Strong scaling spans allocations after preemption; profile estimate is diagnostic.',ha='center',fontsize=8)
+    fig.text(.5,.015,'Measured: single-allocation job 43128; sequential profile estimate is diagnostic.',ha='center',fontsize=8)
     fig.tight_layout(rect=(0,.05,1,1))
     for ext in ['png','pdf']:
         fig.savefig(output/'experiments/amdahl'/f'amdahl.{ext}',dpi=180)
@@ -289,11 +358,14 @@ def rebuild(output):
     manifest = dict(status='completed',python=platform.python_version(),numpy=np.__version__,matplotlib=matplotlib.__version__,
         inputs_sha256=hashes,code_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in code},
         outputs=[str(p.relative_to(output)) for p in sorted(output.rglob('*')) if p.is_file()],
-        recipes=dict(sources),note='Saved evidence only. No simulations. CSV/JSON/text/profile inputs retained; original results untouched.')
+        recipes=dict(sources), main_strong_scaling='final_strong_scaling',
+        amdahl_scaling_source=RECIPE['final_strong_scaling'],
+        bandwidth_comparison_source=RECIPE['final_strong_scaling'],note='Saved evidence only. No simulations. CSV/JSON/text/profile inputs retained; original results untouched.')
     (output/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     figures=sorted(output.rglob('*.png'))
     tables=sorted(output.rglob('*.md'))
     lines=['# Regenerated report assets','','Generated from saved evidence only. See manifest.json for input hashes.',
+        '','Main strong-scaling and Amdahl inputs: job 43128. Bandwidth: job 43891. Earlier scaling is historical.',
         '','Figures preserve original experiment labels and allocation limitations. Archived preliminary figures are labelled by their original plotter.',
         '','## Figures','']
     for p in figures:

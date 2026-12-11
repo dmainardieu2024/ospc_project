@@ -28,7 +28,7 @@ To redraw only this completed result:
 python -m calculations.plot_final_scaling results/final_strong_scaling/job-43128
 ```
 
-**Integration pending:** the root README now selects this run, but Leo's report-generation recipe and the saved Amdahl comparison still select the historical resumed experiment. Update them before claiming the final report's selected assets are all regenerated. Five recorded source-file hashes match the files at main commit 8011d3f; source metadata is retained as recorded before the later Git rebase.
+**Integration update (11 December):** Leo's report-generation recipe now includes this run and uses it for the main Amdahl comparison. Final estimates are saved in [results/amdahl_final/job-43128](../results/amdahl_final/job-43128/); the old Amdahl table remains historical. Updated user checks and matching the final report's exact asset selection are still required; see [REPORT_REGENERATION.md](REPORT_REGENERATION.md). Five recorded source-file hashes match the files at main commit 8011d3f; source metadata is retained as recorded before the later Git rebase.
 
 ## Plan
 

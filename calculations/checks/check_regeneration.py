@@ -7,12 +7,12 @@ import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from calculations.regenerate_report import ROOT, timing_groups, validate_pinning, RECIPE, read_csv
+from calculations.regenerate_report import ROOT, timing_groups, validate_pinning, RECIPE, read_csv, bandwidth_summary, write_csv
 
 
 def compare_csv(expected, actual):
-    with expected.open(newline='') as f: left=list(csv.DictReader(f))
-    with actual.open(newline='') as f: right=list(csv.DictReader(f))
+    left=read_csv(expected)
+    right=read_csv(actual)
     assert len(left)==len(right), (expected,'row count')
     for a,b in zip(left,right):
         assert a.keys()==b.keys(), (expected,'columns')
@@ -43,6 +43,32 @@ def main():
         assert len(read_csv(pinning/'measurements/timings.csv'))==65
         assert {r['version'] for r in summary} == {'sequential','threads','threads-pinned',
             'processes','processes-pinned','shared','shared-pinned'}
+        final=out/'experiments/final_strong_scaling'
+        final_rows=read_csv(final/'measurements/timings.csv')
+        final_meta=json.loads((final/'run_details/metadata.json').read_text())
+        assert len(final_rows)==70 and len(read_csv(final/'measurements/scaling_summary.csv'))==14
+        assert ('threads',64) in {tuple(c) for c in final_meta['expected_configurations']}
+        assert (final/'figures/strong_scaling.png').exists()
+        assert len(read_csv(out/'experiments/memory_bandwidth/measurements/bandwidth.csv'))==60
+        assert (out/'experiments/memory_bandwidth/figures/memory_bandwidth.png').exists()
+        main_amdahl=read_csv(out/'experiments/amdahl/amdahl_estimates.csv')
+        assert len(main_amdahl)==12 and any(r['version']=='threads' and r['workers']=='64' for r in main_amdahl)
+        assert any(r['version']=='shared' for r in main_amdahl)
+        compare_csv(ROOT/'results/amdahl_final/job-43128/amdahl_estimates.csv',out/'experiments/amdahl/amdahl_estimates.csv')
+        assert 'final_strong_scaling' in json.loads((out/'experiments/amdahl/profile_serial_fraction.json').read_text())['scaling_source']
+        # Validate single-allocation plot safeguards using only staged copies.
+        for fault in ['missing_configuration','mixed_job','restarted_allocation']:
+            bad_rows=[dict(r) for r in final_rows]; bad_meta=dict(final_meta)
+            if fault=='missing_configuration': bad_rows=[r for r in bad_rows if r['version']!='shared']
+            if fault=='mixed_job': bad_rows[0]['slurm_job_id']='different'
+            if fault=='restarted_allocation': bad_meta['slurm_restart_count']=1
+            write_csv(final/'measurements/timings.csv',bad_rows)
+            (final/'run_details/metadata.json').write_text(json.dumps(bad_meta))
+            check=subprocess.run([sys.executable,'-m','calculations.plot_final_scaling',str(final)],cwd=ROOT,
+                                  stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+            assert check.returncode!=0, fault
+        write_csv(final/'measurements/timings.csv',final_rows)
+        (final/'run_details/metadata.json').write_text(json.dumps(final_meta))
         for path in [p for folder in ['results','archive/preliminary_scaling'] for p in (ROOT/folder).rglob('*.csv')]:
             actual=out/'tables'/path.relative_to(ROOT)
             assert actual.with_suffix('.md').exists()
@@ -73,7 +99,22 @@ def main():
         try: validate_pinning(timing_groups(invalid,metadata),metadata)
         except ValueError: pass
         else: raise AssertionError('Invalid pinning evidence accepted')
-    print('PASS: saved CSVs match rebuilt tables; seven figure pairs; 65 pinning runs kept in 13 configurations; evidence unchanged; invalid timings/placements/digests and existing outputs rejected.')
+    band=ROOT/'results/memory_bandwidth/job-43891'
+    band_rows=read_csv(band/'measurements/bandwidth.csv')
+    band_meta=json.loads((band/'run_details/metadata.json').read_text())
+    assert len(bandwidth_summary(band_rows,band_meta))==12
+    for fault in ['missing_kernel','bad_rate','mixed_job','duplicate_cpu']:
+        bad=[dict(r) for r in band_rows]
+        if fault=='missing_kernel': bad=[r for r in bad if r['kernel']!='triad']
+        if fault=='bad_rate': bad[0]['total_gb_per_s']='nan'
+        if fault=='mixed_job': bad[0]['slurm_job_id']='different'
+        if fault=='duplicate_cpu':
+            row=next(r for r in bad if r['workers']=='32')
+            cpus=row['worker_cpus'].split();cpus[-1]=cpus[0];row['worker_cpus']=' '.join(cpus)
+        try: bandwidth_summary(bad,band_meta)
+        except ValueError: pass
+        else: raise AssertionError('Invalid bandwidth evidence accepted')
+    print('PASS: saved CSVs match rebuilt tables; nine figure pairs; final scaling 70 runs/14 configurations; bandwidth 60 runs/12 configurations; final Amdahl includes shared memory and 64 threads; evidence unchanged; invalid evidence and existing outputs rejected.')
 
 
 if __name__=='__main__': main()
