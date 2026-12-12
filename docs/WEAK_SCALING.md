@@ -1,6 +1,6 @@
 # Weak scaling
 
-Diego Alfaro — 27 November 2026 (job 38586); pinning test 5 December 2026 (job 42908). Both on haskell.
+Diego Alfaro — 27 November 2026 (job 38586); pinning test 5 December 2026 (job 42908). Both on haskell. Updated on 12 December 2026 with the final strong-scaling run (job 43128) and the memory-bandwidth test (job 43891).
 
 ## 1. Question
 
@@ -57,13 +57,13 @@ All 1, 2, 4 and 8-worker results stay at 0.95 or above; the full table, includin
 - **Flat up to 8 workers, then a sharp loss.** Every method keeps at least 95% of its one-worker speed with 8 workers. At 32 workers each worker does the same work as alone, yet the run takes about three times as long.
 - **Starting the workers is not the cause.** Pool start-up is at most 0.16 s (processes, 32 workers), under 1% of the run time; shutdown is small too, except the shared-memory copy-out at 32 workers (0.52 s). The loss is in the compute phase.
 - **All three methods lose by a similar factor.** Processes do not share a Global Interpreter Lock, and threads send no results back, yet both fall to an efficiency of about one third at 32 workers. Neither the GIL nor result transfer can therefore be the main cause.
-- **The same loss appears in strong scaling.** Threads keep 0.77 and 0.33 of ideal at 16 and 32 workers here, against 0.75 and 0.33 in the full-size strong-scaling experiment (jobs 30691 and 31181): the loss depends on the number of workers, not on the problem size.
+- **The same pattern appears in strong scaling.** Threads keep 0.77 and 0.33 of ideal at 16 and 32 workers here, against 0.60 and 0.26 in the final full-size strong-scaling run (job 43128) and 0.75 and 0.33 in the earlier resumed run (jobs 30691 and 31181). In every case, efficiency drops sharply beyond 8 workers.
 - **Shared memory removes the extra cost of processes.** At 16 and 32 workers the shared-memory runs are faster than the process runs in every repetition (8.18–8.51 s against 9.73–13.06 s; 19.10–19.71 s against 22.89–24.08 s), and their compute time is close to that of threads (18.81 s against 19.22 s at 32 workers). With processes, the parent receives each batch's results through a pipe and copies them; with shared memory, workers write directly into the parent's arrays. This is the comparison our additional technique was meant to test (see SHARED_MEMORY.md), here with repeatable results.
 - **Process runs at 16 workers varied by 34%** (9.73–13.06 s), while all other configurations stayed within 6%. The node load at those runs was similar to the others, so the load average does not explain it.
 
-**What we think causes the loss (not yet measured)**
+**What we think causes the loss (tested in Section 7 and in MEMORY_BANDWIDTH.md)**
 
-What all methods share is the hardware. All 32 cores belong to one processor, so every worker uses the same memory controllers and shared caches; the simulation creates and fills large temporary arrays every simulated day (see PROFILING.md, Section 3), which makes it sensitive to memory bandwidth. In addition, the 64 logical CPUs are two hardware threads on each of 32 cores, and Linux may place two busy workers on the same core, where each runs at about half speed (Lecture 16). A threefold slowdown is more than core sharing alone would cause, which points to memory bandwidth as well. These are hypotheses consistent with the data; this experiment does not separate them. Section 7 tests the core-sharing part.
+What all methods share is the hardware. All 32 cores belong to one processor, so every worker uses the same memory controllers and shared caches; the simulation creates and fills large temporary arrays every simulated day (see PROFILING.md, Section 3), which makes it sensitive to memory bandwidth. In addition, the 64 logical CPUs are two hardware threads on each of 32 cores, and Linux may place two busy workers on the same core, where each runs at about half speed (Lecture 16). A threefold slowdown is more than core sharing alone would cause, which points to memory bandwidth as well. These are hypotheses consistent with the data; this experiment does not separate them. Section 7 tests the core-sharing part, and MEMORY_BANDWIDTH.md (job 43891) tests memory bandwidth directly.
 
 ## 6. Limitations
 
@@ -94,7 +94,7 @@ The sequential baseline took 6.50 s. The node's one-minute load at the start of 
 - **With one worker, pinning changes nothing** (differences under 0.1 s), as expected: a single worker cannot share a core with another one.
 - **For threads and processes, pinning clearly helps at 32 workers.** Every pinned repetition was faster than every unpinned one, and the median compute time fell by 21% and 26%.
 - **For shared memory the effect is not clear.** The median fell by 9%, but the ranges overlap (the fastest unpinned run, 20.11 s, beat two pinned ones), so five repetitions cannot separate it from run-to-run variation.
-- **Most of the loss remains.** Even with one worker per physical core, 32 workers take about three times as long as one (efficiency 0.31–0.35). Core sharing or worker placement explains part of the weak-scaling loss, not most of it. This supports, but does not prove, the hypothesis that a resource shared by all cores, such as memory bandwidth or the shared caches, limits the 32-worker runs; that would need a direct memory measurement.
+- **Most of the loss remains.** Even with one worker per physical core, 32 workers take about three times as long as one (efficiency 0.31–0.35). Core sharing or worker placement explains part of the weak-scaling loss, not most of it. This supports, but does not prove, the hypothesis that a resource shared by all cores, such as memory bandwidth or the shared caches, limits the 32-worker runs. A direct memory test followed (MEMORY_BANDWIDTH.md, job 43891): 32 pinned workers move only 3.4 times as much data as one, and an in-cache control loses 22% at 32 workers because the cores run slower. Memory contention and lower clock speed are therefore consistent with most of the loss; this is supporting evidence, not proof.
 - **Pinning changes two things at once.** It prevents two workers from sharing a core and stops Linux from moving workers between CPUs. This test cannot say which of the two produced the gain.
 - **The unpinned runs were slower than in job 38586** (compute medians 25.87, 27.16 and 21.65 s against 19.22, 23.18 and 18.81 s), while the node was more loaded (about 50–79 against 7–27). The pinned medians (19.62–20.49 s) are close to the job 38586 unpinned values. The valid comparison is pinned against unpinned *within* job 42908; comparisons across the two jobs mix in different node conditions.
 
