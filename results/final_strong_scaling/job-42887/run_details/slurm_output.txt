@@ -1,0 +1,120 @@
+Node: fortran; job: 42887; code: af0332d2a1c0995f9411e80898b941970821fdab
+PASS: normal, threads, 1 workers; byte-identical=True
+PASS: normal, threads, 2 workers; byte-identical=True
+PASS: normal, processes, 1 workers; byte-identical=True
+PASS: normal, processes, 2 workers; byte-identical=True
+PASS: crisis, threads, 1 workers; byte-identical=True
+PASS: crisis, threads, 2 workers; byte-identical=True
+PASS: crisis, processes, 1 workers; byte-identical=True
+PASS: crisis, processes, 2 workers; byte-identical=True
+All tested parallel outputs match the sequential baseline.
+This checks correctness, not scaling performance.
+PASS: normal, shared memory, 1 workers; byte-identical=True; 3 blocks created and removed
+PASS: normal, shared memory, 2 workers; byte-identical=True; 3 blocks created and removed
+PASS: crisis, shared memory, 1 workers; byte-identical=True; 3 blocks created and removed
+PASS: crisis, shared memory, 2 workers; byte-identical=True; 3 blocks created and removed
+All shared-memory outputs match the sequential baseline; no blocks left behind.
+Shared-memory capacity PASS: 405,089,611,776 bytes free; arrays need 1,280,000,000
+{
+  "preflight": "PASS",
+  "scenarios": 64000000,
+  "worker_grid": {
+    "threads": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "processes": [
+      8,
+      16,
+      32
+    ],
+    "shared": [
+      8,
+      16,
+      32
+    ]
+  },
+  "timed_runs": 70,
+  "numpy_version": "2.5.4",
+  "python_version": "3.12.15",
+  "note": "No simulations run; allocation is checked again inside the batch job."
+}
+Shared-memory capacity PASS: 405,089,611,776 bytes free; arrays need 1,280,000,000
+repeat 1: shared     16 workers, 55.702s, correct=True
+repeat 1: threads    64 workers, 64.901s, correct=True
+repeat 1: threads     2 workers, 381.633s, correct=True
+repeat 1: threads     1 workers, 757.713s, correct=True
+repeat 1: shared      8 workers, 105.003s, correct=True
+repeat 1: sequential  1 workers, 783.244s, correct=True
+repeat 1: threads     8 workers, 102.864s, correct=True
+repeat 1: processes  16 workers, 95.183s, correct=True
+repeat 1: processes   8 workers, 140.319s, correct=True
+repeat 1: threads    16 workers, 64.584s, correct=True
+repeat 1: threads    32 workers, 62.076s, correct=True
+repeat 1: processes  32 workers, 49.975s, correct=True
+repeat 1: shared     32 workers, 40.727s, correct=True
+repeat 1: threads     4 workers, 198.852s, correct=True
+repeat 2: threads    64 workers, 73.762s, correct=True
+repeat 2: threads     8 workers, 109.416s, correct=True
+repeat 2: shared      8 workers, 108.353s, correct=True
+repeat 2: processes   8 workers, 142.450s, correct=True
+repeat 2: threads    32 workers, 61.514s, correct=True
+repeat 2: threads     1 workers, 771.822s, correct=True
+repeat 2: shared     16 workers, 58.240s, correct=True
+repeat 2: threads    16 workers, 61.299s, correct=True
+repeat 2: processes  16 workers, 64.561s, correct=True
+repeat 2: processes  32 workers, 79.734s, correct=True
+repeat 2: threads     4 workers, 195.998s, correct=True
+repeat 2: sequential  1 workers, 794.852s, correct=True
+repeat 2: threads     2 workers, 385.009s, correct=True
+repeat 2: shared     32 workers, 32.901s, correct=True
+repeat 3: shared     32 workers, 33.257s, correct=True
+repeat 3: processes   8 workers, 108.039s, correct=True
+repeat 3: shared      8 workers, 110.374s, correct=True
+repeat 3: threads     8 workers, 100.980s, correct=True
+repeat 3: threads    32 workers, 57.882s, correct=True
+repeat 3: threads     2 workers, 384.270s, correct=True
+repeat 3: threads    64 workers, 67.935s, correct=True
+repeat 3: shared     16 workers, 58.379s, correct=True
+repeat 3: processes  16 workers, 64.715s, correct=True
+repeat 3: sequential  1 workers, 779.866s, correct=True
+repeat 3: threads     1 workers, 762.540s, correct=True
+repeat 3: threads    16 workers, 61.920s, correct=True
+repeat 3: threads     4 workers, 196.037s, correct=True
+repeat 3: processes  32 workers, 42.805s, correct=True
+repeat 4: threads    16 workers, 62.453s, correct=True
+repeat 4: threads     1 workers, 760.257s, correct=True
+repeat 4: shared     32 workers, 32.943s, correct=True
+repeat 4: threads    32 workers, 58.367s, correct=True
+repeat 4: processes  32 workers, 43.590s, correct=True
+repeat 4: threads     8 workers, 100.764s, correct=True
+repeat 4: threads     2 workers, 385.213s, correct=True
+repeat 4: sequential  1 workers, 781.956s, correct=True
+repeat 4: threads     4 workers, 203.811s, correct=True
+repeat 4: processes  16 workers, 88.581s, correct=True
+repeat 4: processes   8 workers, 136.185s, correct=True
+repeat 4: shared      8 workers, 107.310s, correct=True
+repeat 4: threads    64 workers, 71.058s, correct=True
+repeat 4: shared     16 workers, 57.349s, correct=True
+repeat 5: shared     32 workers, 34.044s, correct=True
+repeat 5: shared     16 workers, 57.976s, correct=True
+repeat 5: threads    16 workers, 62.889s, correct=True
+repeat 5: threads     1 workers, 763.098s, correct=True
+repeat 5: processes  32 workers, 43.596s, correct=True
+repeat 5: sequential  1 workers, 777.732s, correct=True
+repeat 5: shared      8 workers, 104.764s, correct=True
+repeat 5: threads     2 workers, 383.551s, correct=True
+repeat 5: threads     4 workers, 193.781s, correct=True
+repeat 5: threads     8 workers, 104.123s, correct=True
+repeat 5: threads    32 workers, 57.363s, correct=True
+repeat 5: processes   8 workers, 108.116s, correct=True
+repeat 5: processes  16 workers, 62.649s, correct=True
+repeat 5: threads    64 workers, 67.624s, correct=True
+Saved repeated timings to /home/pc47/ospc_project/results/final_strong_scaling/job-42887/pending
+Saved strong_scaling.png, strong_scaling.pdf, and scaling_summary.csv in /home/pc47/ospc_project/results/final_strong_scaling/job-42887
+COMPLETE: 70 correct timing measurements and final figures saved in /home/pc47/ospc_project/results/final_strong_scaling/job-42887
