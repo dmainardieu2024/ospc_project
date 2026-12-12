@@ -74,7 +74,7 @@ Fixed batch IDs receive reproducible SeedSequence.spawn streams. All 70 result d
 
 **Interpretation and integration:** profiling, weak scaling and pinning are completed, but their existing write-ups and the saved Amdahl table use earlier strong-scaling measurements. The regeneration recipe now selects job 43128 for the main strong-scaling and Amdahl outputs, preserving the resumed run as historical. See [final Amdahl estimates](results/amdahl_final/job-43128/amdahl_estimates.csv). The memory-bandwidth test is complete ([MEMORY_BANDWIDTH.md](docs/MEMORY_BANDWIDTH.md), job 43891): memory traffic scales poorly on haskell and an in-cache control loses 22% at 32 workers, so clock speed explains part of the loss and memory contention is consistent with the rest; this is evidence, not proof, of the cause.
 
-The old [resumed experiment](results/strong_scaling/) remains historical evidence. Its 810.94-second baseline and 12.04x best thread speedup describe that earlier experiment, not this final run. The separate fortran attempt, job 42887, completed but its results have not been uploaded; it must not be mixed into this haskell comparison.
+The old [resumed experiment](results/strong_scaling/) remains historical evidence. Its 810.94-second baseline and 12.04x best thread speedup describe that earlier experiment, not this final run. The separate [fortran run, job 42887](results/final_strong_scaling/job-42887/), is now uploaded as a reproducibility comparison. The [side-by-side table and socket-placement discussion](docs/FINAL_STRONG_SCALING.md#reproducibility-check-on-fortran--job-42887) keep both allocations separate; job 43128 remains the main result. Regenerate that table with `python -m calculations.compare_allocations`.
 
 ## Where the results are
 

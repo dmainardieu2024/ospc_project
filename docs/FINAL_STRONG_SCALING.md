@@ -30,6 +30,41 @@ python -m calculations.plot_final_scaling results/final_strong_scaling/job-43128
 
 **Integration update (11 December):** Leo's report-generation recipe now includes this run and uses it for the main Amdahl comparison. Final estimates are saved in [results/amdahl_final/job-43128](../results/amdahl_final/job-43128/); the old Amdahl table remains historical. Updated user checks and matching the final report's exact asset selection are still required; see [REPORT_REGENERATION.md](REPORT_REGENERATION.md). Five recorded source-file hashes match the files at main commit 8011d3f; source metadata is retained as recorded before the later Git rebase.
 
+## Reproducibility check on fortran — job 42887
+
+The separate [fortran run, job 42887](../results/final_strong_scaling/job-42887/), completed on 5 December 2026 in one allocation (4:14:14; exit 0:0; restart count 0). Its 70 measurements are retained alongside the main haskell run, job 43128. They are **not pooled**, and job 43128 remains the main final strong-scaling result.
+
+Rechecking both raw timing CSVs confirms all 14 expected configurations have five unique correct repetitions. Workload settings, batch size, seed, Python/NumPy versions, five recorded source-file hashes and the output digest are identical. Each saved summary agrees with medians, minima, maxima and speedups recomputed from its own raw timings. This reproduces numerical results across allocations; absolute timings are sensitive to execution conditions.
+
+| Method | Workers | Haskell 43128: median (min–max), s | Fortran 42887: median (min–max), s | Fortran / haskell | Ranges overlap? |
+|---|---:|---:|---:|---:|:---:|
+| sequential | 1 | 792.93 (791.34–855.14) | 781.96 (777.73–794.85) | 0.986 | Yes |
+| threads | 1 | 779.69 (774.45–783.78) | 762.54 (757.71–771.82) | 0.978 | No |
+| threads | 2 | 399.04 (384.20–399.67) | 384.27 (381.63–385.21) | 0.963 | Yes |
+| threads | 4 | 201.55 (199.26–205.26) | 196.04 (193.78–203.81) | 0.973 | Yes |
+| threads | 8 | 111.04 (102.81–117.51) | 102.86 (100.76–109.42) | 0.926 | Yes |
+| threads | 16 | 81.94 (65.65–98.00) | 62.45 (61.30–64.58) | 0.762 | No |
+| threads | 32 | 95.68 (75.81–103.16) | 58.37 (57.36–62.08) | 0.610 | No |
+| threads | 64 | 142.01 (104.98–164.70) | 67.93 (64.90–73.76) | 0.478 | No |
+| processes | 8 | 173.91 (113.98–221.75) | 136.19 (108.04–142.45) | 0.783 | Yes |
+| processes | 16 | 130.21 (87.75–145.47) | 64.72 (62.65–95.18) | 0.497 | Yes |
+| processes | 32 | 87.56 (83.27–102.45) | 43.60 (42.81–79.73) | 0.498 | No |
+| shared | 8 | 114.50 (110.62–117.01) | 107.31 (104.76–110.37) | 0.937 | No |
+| shared | 16 | 74.70 (65.05–100.26) | 57.98 (55.70–58.38) | 0.776 | No |
+| shared | 32 | 62.78 (60.31–77.58) | 33.26 (32.90–40.73) | 0.530 | No |
+
+A ratio below 1 means fortran was faster. Its medians were lower in all 14 configurations; the observed min–max ranges overlap in six. Range overlap is descriptive and is **not a statistical significance test**. For 32 shared-memory workers, fortran took 33.26 seconds (23.51x its own sequential baseline), versus 62.78 seconds on haskell (12.63x its own baseline). A speedup must use the sequential reference from the same allocation.
+
+**Socket placement:** both metadata files map all 64 allocated logical CPUs to 32 physical cores on **socket 0**, on machines whose recorded topology contains two sockets. In particular, job 43128 did not spread its allocation across both sockets. Workers were unpinned within their allowed CPUs; the 64-thread point uses hardware threads on 32 physical cores. The saved allocation topology does not establish where other users' jobs ran, actual per-worker placement over time, memory placement or the cause of the timing difference. Different nodes, dates and concurrent activity remain confounded; these observations support reporting allocation variability rather than asserting that fortran is intrinsically faster or that a specific bottleneck is proven.
+
+Regenerate this complete comparison table from the saved evidence, without simulating again:
+
+```bash
+python -m calculations.compare_allocations
+```
+
+The command also checks completeness, correctness, workload/source equivalence, saved summaries and allocation topology. Fortran's existing figures remain in its own job folder. If this table is selected for the final report, include this command alongside the report-regeneration recipe; it is a separate saved-data command, not part of the existing nine-figure pipeline.
+
 ## Plan
 
 Crisis model; 64,000,000 months; 50 assets; 20 days; batch 4,096; seed 20261115.

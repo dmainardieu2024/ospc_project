@@ -8,7 +8,7 @@
 
 **Main result:** sequential median 792.93 s; shared memory at 32 workers 62.78 s (12.63x); processes at 32 workers 87.56 s (9.06x). Thread medians at 16, 32 and 64 workers were 81.94, 95.68 and 142.01 s. The full table preserves all repetitions and min–max spread. The 64-thread point uses hardware threads, not 64 physical cores.
 
-**Earlier attempts:** job 42764 was preempted after 15:39 and is not included in this final dataset. Job 42887 completed separately on fortran; its results remain on the cluster and must not be mixed with job 43128. The older haskell run across jobs 30691/31181 remains historical evidence.
+**Earlier attempts:** job 42764 was preempted after 15:39 and is not included in this final dataset. Job 42887 completed separately on fortran. Its results were initially retained on the cluster; the 12 December update below records their later upload. It must not be mixed with job 43128. The older haskell run across jobs 30691/31181 remains historical evidence.
 
 **Evidence and source:** the 11 uploaded evidence files include timings, summary, PNG/PDF, source hashes, topology, resources and Slurm completion/output. The recorded source commit predates a Git rebase. On 11 December, all five source-file SHA-256 values in the run metadata were checked against main commit 8011d3f and matched exactly; the code snapshot is therefore identifiable without changing the historical metadata.
 
@@ -297,3 +297,10 @@ They do not create extra independent Monte Carlo samples. Statistical uncertaint
 requires a separate design. AI-assisted code/explanations have been used in this
 work; the full acknowledgement must follow the syllabus format, which has not
 been checked in this workspace yet.
+
+
+## 12 December 2026 — separate fortran reproducibility evidence
+
+Uploaded job 42887 in commit 42647e8: 70 timings, summaries, figures, metadata, CPU topology, completion status and Slurm output. The large source archive remains outside Git. No simulation was rerun.
+
+Compared both complete raw datasets and independently recalculated the saved summaries: all 140 results are correct, with identical workload settings, recorded source hashes and output digest. Added `calculations/compare_allocations.py` to regenerate the table and repeat the evidence checks. Both allocations used 64 logical CPUs / 32 physical cores, all on socket 0. Fortran medians are lower, but differences in node/time/activity prevent causal attribution. Haskell job 43128 remains the main final result. See FINAL_STRONG_SCALING.md for the full table and caveats.

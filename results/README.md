@@ -21,6 +21,6 @@ Each folder holds the saved evidence of one experiment; the linked document expl
 | [parameter_sensitivity](parameter_sensitivity/) | How much do they change when a crisis setting moves by ±20%? (job 32422) | [PARAMETER_SENSITIVITY.md](../docs/PARAMETER_SENSITIVITY.md) |
 | [report_regeneration](report_regeneration/) | Do the report tables and figures rebuild from the saved evidence on the cluster? | [CLUSTER_REGENERATION.md](../docs/CLUSTER_REGENERATION.md) |
 
-Earlier 2.1-million-month scaling is preserved in [archive](../archive/preliminary_scaling/). Job 43128 is complete and is the selected final haskell result. The separate fortran run, job 42887, completed but is not uploaded here.
+Earlier 2.1-million-month scaling is preserved in [archive](../archive/preliminary_scaling/). Job 43128 is complete and is the selected final haskell result. The separate [fortran run, job 42887](final_strong_scaling/job-42887/), is uploaded as a reproducibility comparison; see the [side-by-side table and socket-placement discussion](../docs/FINAL_STRONG_SCALING.md#reproducibility-check-on-fortran--job-42887). Job 43128 remains the main result; the measurements are not pooled.
 
 The saved Amdahl table and regeneration evidence still concern earlier experiment selections; integrating job 43128 remains pending. Memory-bandwidth evidence is uploaded: job 43891, see [MEMORY_BANDWIDTH.md](../docs/MEMORY_BANDWIDTH.md).
