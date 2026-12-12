@@ -71,7 +71,7 @@ the repository. Note that the script overwrites these three files in place.
 
 A second team member reproduced the correctness checks and the small financial demo from the GitHub code, in a
 different cluster account, with identical results. This does **not** yet test the full-size runs, the Slurm job
-scripts or a fresh `git clone`; those still need to be checked before the final submission.
+scripts or a fresh `git clone`; the fresh `git clone` was later checked in the two fresh-clone tests below (5 and 11 December).
 
 ## Fresh-clone test (5 December 2026)
 

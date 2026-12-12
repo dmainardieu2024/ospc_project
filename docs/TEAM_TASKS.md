@@ -10,10 +10,10 @@ The package assignments and progress-review numbers below are historical records
 | Alfaro: profiling, financial comparison, weak scaling and pinning | Completed write-ups and jobs 38554/38558/38560/38586/42908. | Align final interpretation with job 43128; preserve historical analyses as historical. |
 | Markel: shared memory | Implementation/checks, preliminary run and weak-scaling/pinning evidence completed; full-size selected comparisons now in job 43128. | Incorporate the final result into the teaching section. Pool-startup timing is already measured; a separate overhead.py is not required merely for that criterion. |
 | Leo: report regeneration | Final job 43128, final Amdahl, bandwidth job 43891, pinning and historical results are integrated; updated check and normal build passed on my Mac/fortran, with cluster evidence saved. | Commit the 11 December cluster evidence and verify final-report asset selection. Earlier cluster checks retain their original scope. |
-| Mia: reproduction and new bandwidth setup | December 5 fresh-clone small pipeline passed; bandwidth scripts committed December 7. | Confirm any private bandwidth job status before submitting a duplicate; upload completed evidence/interpretation and verify the final pipeline from a fresh clone. |
+| Mia: reproduction and memory bandwidth | Fresh-clone tests passed on 5 December (commit b0cbf51) and 11 December (commit e749c07, 24 s, including check_shared and check_final_scaling); memory-bandwidth job 43891 completed and documented in [MEMORY_BANDWIDTH.md](MEMORY_BANDWIDTH.md). | Repeat the fresh-clone test on the final commit before submission. |
 | Everyone | Core experiments are largely complete. | Final report, slides, acknowledgement-format check and rehearsal. |
 
-No completed memory-bandwidth evidence is currently uploaded. Do not infer from that alone that no teammate has run it. Missing final report/slides in this repository does not establish whether drafts exist elsewhere.
+Memory-bandwidth evidence is uploaded: job 43891, see [MEMORY_BANDWIDTH.md](MEMORY_BANDWIDTH.md). Missing final report/slides in this repository does not establish whether drafts exist elsewhere.
 
 
 ## Current status — 17 November 2026
