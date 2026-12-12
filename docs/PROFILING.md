@@ -1,10 +1,10 @@
 # Profiling, workload characterization and the Amdahl estimate
 
-Diego Alfaro — 27 November 2026. Jobs 38554 and 38560 on haskell.
+Diego Alfaro — 27 November 2026. Jobs 38554 and 38560 on haskell. Section 5 updated on 12 December 2026 with the final strong-scaling run (job 43128).
 
 ## 1. Question
 
-The brief asks us to profile the sequential baseline, find the bottleneck and the parts that cannot be parallelized, and estimate the parallelizable fraction so that it can be compared with our scaling measurements. The professor's feedback of 22 November lists profiling and the Amdahl estimate as a priority and asks why threads stop improving after 16 workers. Our full-size strong scaling reached 12.04x with 16 threads but only 10.59x with 32. This document asks two questions: what limits the one-CPU program (processor, I/O or memory), and could a serial section explain why the speedup stops growing? Profiling can rule that explanation in or out; it cannot by itself identify the cause of the slowdown.
+The brief asks us to profile the sequential baseline, find the bottleneck and the parts that cannot be parallelized, and estimate the parallelizable fraction so that it can be compared with our scaling measurements. The professor's feedback of 22 November lists profiling and the Amdahl estimate as a priority and asks why threads stop improving after 16 workers. Our final full-size strong scaling (job 43128) reached 9.68x with 16 threads but only 8.29x with 32 (the earlier resumed run showed the same pattern: 12.04x and 10.59x). This document asks two questions: what limits the one-CPU program (processor, I/O or memory), and could a serial section explain why the speedup stops growing? Profiling can rule that explanation in or out; it cannot by itself identify the cause of the slowdown.
 
 ## 2. How we measured
 
@@ -39,19 +39,22 @@ The profiler slows the program by about 4% (14.01 s against 13.47 s in job 38560
 
 ## 5. Amdahl: profile against measurements
 
-Amdahl's law predicts the speedup with n workers from the serial fraction s: S(n) = 1 / (s + (1 − s)/n). For each measured speedup we also compute the effective serial fraction e = (1/S − 1/n) / (1 − 1/n), the value of s that would make Amdahl's law fit that point exactly. Speedups are against the full-size sequential median (810.94 s; jobs 30691 and 31181).
+Amdahl's law predicts the speedup with n workers from the serial fraction s: S(n) = 1 / (s + (1 − s)/n). For each measured speedup we also compute the effective serial fraction e = (1/S − 1/n) / (1 − 1/n), the value of s that would make Amdahl's law fit that point exactly. Speedups are against the sequential median of the final strong-scaling run (792.93 s; job 43128, one allocation on haskell). In that run threads used 2 to 64 workers, processes and shared memory 8, 16 and 32.
 
-| Workers | Amdahl, s = 0.33% | Threads: measured | measured / predicted | effective e | Processes: measured | effective e |
-|---:|---:|---:|---:|---:|---:|---:|
-| 2 | 1.99x | 2.02x | 1.01 | −0.83% | 1.91x | 4.78% |
-| 4 | 3.96x | 4.07x | 1.03 | −0.58% | 3.71x | 2.58% |
-| 8 | 7.82x | 7.76x | 0.99 | 0.44% | 6.84x | 2.43% |
-| 16 | 15.25x | 12.04x | 0.79 | 2.19% | 8.11x | 6.48% |
-| 32 | 29.07x | 10.59x | 0.36 | 6.52% | 9.30x | 7.87% |
+| Workers | Amdahl, s = 0.33% | Threads: measured | measured / predicted | effective e | Processes: measured | effective e | Shared memory: measured | effective e |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 1.99x | 1.99x | 1.00 | 0.65% | — | — | — | — |
+| 4 | 3.96x | 3.93x | 0.99 | 0.56% | — | — | — | — |
+| 8 | 7.82x | 7.14x | 0.91 | 1.72% | 4.56x | 10.78% | 6.93x | 2.22% |
+| 16 | 15.25x | 9.68x | 0.63 | 4.36% | 6.09x | 10.85% | 10.61x | 3.38% |
+| 32 | 29.06x | 8.29x | 0.29 | 9.23% | 9.06x | 8.17% | 12.63x | 4.95% |
+| 64 | 53.09x | 5.58x | 0.11 | 16.61% | — | — | — | — |
 
-**Up to 8 threads, Amdahl's law with the profiled serial fraction matches the measurements.** Beyond 8 the measured speedup falls far below the prediction, and the effective serial fraction rises from 0.44% to 6.52%. A fixed serial section would give a constant e; a rising e means the loss grows with the number of workers. The slowdown therefore comes from costs that Amdahl's law leaves out, not from a serial section of the program. Negative values at 2 and 4 threads reflect speedups slightly above ideal; they are not physical serial fractions. Processes show a larger e at every count, consistent with their extra start-up and data-transfer costs, which are measured separately (see SHARED_MEMORY.md).
+**Up to 4 threads, Amdahl's law with the profiled serial fraction matches the measurements.** From 8 threads on, the measured speedup falls increasingly below the prediction, and the effective serial fraction rises from 0.56% at 4 threads to 4.36% at 16, 9.23% at 32 and 16.61% at 64. A fixed serial section would give a constant e; a rising e means the loss grows with the number of workers. The slowdown therefore comes from costs that Amdahl's law leaves out, not from a serial section of the program. The 64-thread point uses both hardware threads of the job's 32 physical cores. Processes have the largest e at 8 and 16 workers, consistent with their extra start-up and data-transfer costs; shared memory, which removes the result transfer, has the smallest e at 16 and 32 workers (see SHARED_MEMORY.md).
 
-Candidate causes, not yet measured: more busy workers than physical cores (the job had 64 logical CPUs, i.e. 32 physical cores, and Linux may place two workers on one core); shared memory bandwidth and caches; the repeated page faults of Section 3, which in a threaded program all affect one shared address space; and the Python code between NumPy calls, which holds the Global Interpreter Lock. Weak scaling, with pool start-up timed separately, is the next experiment to separate them.
+The first version of this section used the earlier resumed run (jobs 30691 and 31181; 810.94 s sequential, 12.04x at 16 threads and 10.59x at 32). Its estimates remain in `results/amdahl/` and lead to the same conclusion.
+
+**What causes the loss.** Later experiments tested the candidate causes. Weak scaling timed pool start-up separately (at most 0.16 s) and pinning one worker per physical core made threads and processes 21–26% faster at 32 workers, but most of the loss remained (WEAK_SCALING.md). A direct memory test (MEMORY_BANDWIDTH.md, job 43891) found that 32 workers move only 3.4 times as much data as one, and that an in-cache control loses 22% at 32 workers because the cores run slower. Memory contention and lower clock speed are therefore consistent with most of the loss; this is supporting evidence, not proof.
 
 ## 6. Limitations
 
@@ -60,7 +63,7 @@ Candidate causes, not yet measured: more busy workers than physical cores (the j
 - The profiled serial fraction describes the sequential program. The parallel versions add costs it does not contain: starting workers, sending tasks, collecting results.
 - The effective serial fraction absorbs all of those costs; it is a summary of the measurements, not a measurement of a serial section.
 - The memory interpretation in Section 3 is inferred from counts, not observed directly.
-- Each job ran once; the strong-scaling speedups are medians of five runs measured across two allocations after preemption (see PROJECT_LOG.md).
+- Each profiling job ran once. The strong-scaling speedups are medians of five runs from one allocation (job 43128), with workers left unpinned.
 
 ## 7. Files and how to reproduce
 
@@ -71,16 +74,18 @@ Candidate causes, not yet measured: more busy workers than physical cores (the j
 | `calculations/amdahl.py` | both serial-fraction estimates from saved files |
 | `results/profiling/job-38554/` | `top25.txt`, `baseline.pstats`, `profile_summary.json`, `resources.txt`, Slurm log |
 | `results/characterization/job-38560/` | `strace_summary.txt`, summary JSON, Slurm log |
-| `results/amdahl/` | `amdahl_estimates.csv`, `profile_serial_fraction.json` |
+| `results/amdahl_final/job-43128/` | `amdahl_estimates.csv`, `profile_serial_fraction.json` for the final run (Section 5) |
+| `results/amdahl/` | the same files for the earlier resumed run (historical) |
 
 From the repository root on the cluster:
 
 ~~~bash
 sbatch --nodelist=haskell calculations/jobs/profile_baseline.slurm   # about 20 s
 sbatch --nodelist=haskell calculations/jobs/strace_baseline.slurm    # about 15 s
-python -m calculations.amdahl   # recomputes results/amdahl from the saved files
+python -m calculations.amdahl --scaling results/final_strong_scaling/job-43128/measurements/scaling_summary.csv --output results/amdahl_final/job-43128
+python -m calculations.amdahl   # historical table in results/amdahl (resumed run)
 ~~~
 
 ## AI acknowledgement
 
-This part of the project was developed with the help of Claude (Anthropic), used as a step-by-step guide. Claude proposed the measurements, wrote the code for `calculations/amdahl.py` and `calculations/jobs/strace_baseline.slurm`, explained the profiler and `strace` outputs, and drafted this document from our results. Diego Alfaro ran every job from his own cluster account (pc09: jobs 38554 and 38560), verified the outputs, made all commits, and reviewed the text. All numbers were checked against the files in `results/profiling/`, `results/characterization/` and `results/amdahl/`.
+This part of the project was developed with the help of Claude (Anthropic), used as a step-by-step guide. Claude proposed the measurements, wrote the code for `calculations/amdahl.py` and `calculations/jobs/strace_baseline.slurm`, explained the profiler and `strace` outputs, and drafted this document from our results. Diego Alfaro ran every job from his own cluster account (pc09: jobs 38554 and 38560), verified the outputs, made all commits, and reviewed the text. All numbers were checked against the files in `results/profiling/`, `results/characterization/`, `results/amdahl/` and `results/amdahl_final/`.
