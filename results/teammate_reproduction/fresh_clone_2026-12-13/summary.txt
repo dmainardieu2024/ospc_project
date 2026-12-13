@@ -1,0 +1,9 @@
+clone exit=0 seconds=1
+check exit=0 seconds=0
+check_parallel exit=0 seconds=1
+check_shared exit=0 seconds=1
+check_final_scaling exit=0 seconds=5
+demo exit=0 seconds=0
+TOTAL small example seconds=8
+check_regeneration exit=0 seconds=7
+regenerate_report exit=0 seconds=7

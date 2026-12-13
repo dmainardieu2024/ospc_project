@@ -1,0 +1,2 @@
+PASS: 15 correct small sequential/thread runs; figures; incomplete, duplicate, nonfinite, incorrect, mixed-allocation and restarted evidence rejected.
+Run check_parallel and check_shared on the cluster before the final batch.

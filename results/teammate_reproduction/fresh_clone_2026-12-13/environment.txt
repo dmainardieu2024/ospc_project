@@ -1,0 +1,8 @@
+Sun Dec 13 21:49:12 CET 2026
+fortran
+commit 0f50f70
+Python 3.12.15
+numpy 2.5.4 matplotlib 3.11.2
+nproc 1
+SLURM_JOB_ID 45414
+SLURM_CPUS_ON_NODE 2

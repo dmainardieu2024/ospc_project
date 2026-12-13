@@ -121,3 +121,23 @@ I cloned commit e749c07 into a new folder on julia (Slurm job 44694, 2 CPUs; `np
 The total is well under the five-minute requirement. The demo risk measures are identical to the 5 December fresh-clone test: normal 6.5199% / 7.2408% / 0% / 0%; crisis 15.7697% / 18.5853% / 0.2% / 19% (99th-percentile drawdown / mean of worst 1% / probability above 20% / months with crisis days). check_shared reported byte-identical results for 1 and 2 workers with no shared-memory blocks left behind; check_final_scaling reported 15 correct small runs and rejection of invalid evidence. Times are whole seconds from bash `SECONDS`. This test does not cover the report-regeneration recipe.
 
 Evidence: `results/teammate_reproduction/fresh_clone_2026-12-11/`.
+
+## Final fresh-clone test of the latest commit (13 December 2026)
+
+I cloned the latest commit, 0f50f70, into a new folder on fortran (Slurm job 45414, 2 CPUs; `nproc` reported 1) with Python 3.12.15, NumPy 2.5.4 and Matplotlib 3.11.2. I ran the README "Run a small example" commands exactly as written, then the report-regeneration check and the report rebuild.
+
+| Step | Exit code | Seconds |
+|---|---|---|
+| git clone | 0 | 1 |
+| check | 0 | 0 |
+| check_parallel | 0 | 1 |
+| check_shared | 0 | 1 |
+| check_final_scaling | 0 | 5 |
+| demo (1000 scenarios) | 0 | 0 |
+| **Small example total, including the clone** | | **8** |
+| check_regeneration | 0 | 7 |
+| regenerate_report (fresh output folder) | 0 | 7 |
+
+The small example is well under the five-minute requirement, and the demo risk measures are identical to the 5 and 11 December tests. check_regeneration reported that the saved CSVs match the rebuilt tables, nine figure pairs were created, final scaling (70 runs) and bandwidth (60 runs) were read correctly, and the original evidence was unchanged. regenerate_report rebuilt the report folder without rerunning any simulation. Times are whole seconds from bash `SECONDS`.
+
+Evidence: `results/teammate_reproduction/fresh_clone_2026-12-13/`.
